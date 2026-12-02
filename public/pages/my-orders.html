@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eatz - my-orders</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- =====================================================================
+       VISTA: my-orders.html
+       Rol requerido: 'user' (Comensal autenticado con JWT)
+       Endpoints API:
+       1. GET /api/orders/my-orders
+          -> Devuelve el arreglo de pedidos históricos y activos del comensal
+             con sus ítems, total calculado, método de pago y estado actual
+             (ej. pending, preparing, ready, delivered, cancelled).
+       2. Módulo previsto (Sección 9 - Sistema de Notificaciones):
+          -> Bandeja de avisos en tiempo real (Socket.IO / polling) para alertar
+             al comensal sobre los cambios de estado de su orden.
+  ====================================================================== -->
+
+    <header class="navbar is-solid" id="main-navbar">
+        <div class="navbar__container">
+            <a href="/home" class="navbar__brand">Eatz</a>
+            <button class="navbar__toggle" id="navbarToggle" aria-label="Abrir navegación" aria-expanded="false" aria-controls="navbarMenu">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </button>
+            <nav id="navbarMenu" class="navbar__menu" role="navigation">
+                <ul class="navbar__list">
+                    <li class="navbar__item"><a href="/restaurants" class="navbar__link">Restaurantes</a></li>
+                    <li class="navbar__item"><a href="/mis-pedidos" class="navbar__link">Mis pedidos</a></li>
+                    <li class="navbar__item"><a href="/" class="navbar__link">Cerrar sesión</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+  <main class="container">
+    <!-- Sección de Notificaciones del Comensal (Próximo paso: Socket.IO / Bandeja) -->
+    <section id="notifications" class="card notifications-panel">
+      <div class="panel-header">
+        <h3>Notificaciones de tus Órdenes</h3>
+        <button type="button" id="btnMarkNotificationsRead" class="btn btn-outline btn-sm">
+          Marcar como leídas
+        </button>
+      </div>
+      <div id="userNotificationsEmpty" class="empty-state-sm">
+        No tienes notificaciones nuevas sobre tus pedidos.
+      </div>
+      <ul id="userNotificationsList" class="notifications-list" hidden>
+        <!-- Avisos dinámicos: "Tu pedido #1234 ahora está en preparación (preparing)" -->
+      </ul>
+    </section>
+
+    <!-- Sección principal: Historial de pedidos (GET /api/orders/my-orders) -->
+    <section class="orders-history-section">
+      <div class="page-header">
+        <div>
+          <h2>Mis Pedidos</h2>
+          <p class="subtitle">Consulta el detalle y el estado actualizado de tus órdenes directas.</p>
+        </div>
+        <div class="filters-bar">
+          <select id="orderStatusFilter" aria-label="Filtrar pedidos por estado">
+            <option value="">Todos los estados</option>
+            <option value="pending">Pendiente (pending)</option>
+            <option value="preparing">En preparación (preparing)</option>
+            <option value="ready">Listo (ready)</option>
+            <option value="delivered">Entregado (delivered)</option>
+            <option value="cancelled">Cancelado (cancelled)</option>
+          </select>
+          <button type="button" id="btnRefreshOrders" class="btn btn-secondary btn-sm">
+            Actualizar
+          </button>
+        </div>
+      </div>
+
+      <!-- Alertas de error al consultar GET /api/orders/my-orders -->
+      <div id="myOrdersAlert" class="alert alert-error" role="alert" hidden></div>
+
+      <div id="myOrdersLoading" class="loading-state">
+        Cargando tu historial de pedidos...
+      </div>
+
+      <div id="myOrdersEmpty" class="empty-state" hidden>
+        <p>Aún no has realizado ningún pedido.</p>
+        <a href="/restaurants" class="btn btn-primary">Explorar Restaurantes</a>
+      </div>
+
+      <!-- Contenedor donde JS renderizará las tarjetas o tabla de pedidos -->
+      <div id="myOrdersList" class="orders-list">
+        <!-- Estructura de referencia por pedido:
+        <article class="card order-card">
+          <div class="order-header">
+            <div>
+              <strong>Pedido #ID</strong>
+              <span class="order-date">Fecha y hora</span>
+            </div>
+            <span class="status-badge status-preparing">preparing</span>
+          </div>
+          <p class="order-restaurant">Restaurante: <strong>Nombre</strong></p>
+          <ul class="order-items-breakdown">
+            <li>2x Platillo A — $240.00</li>
+          </ul>
+          <div class="order-footer">
+            <span>Entrega: Calle #123 &bull; Pago: on_delivery</span>
+            <strong>Total: $240.00</strong>
+          </div>
+        </article>
+        -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Eatz &copy; 2026 — Historial de Comensal</p>
+  </footer>
+
+  <!-- Helper de API y lógica de órdenes/notificaciones -->
+  <script src="/js/api.js"></script>
+</body>
+</html>

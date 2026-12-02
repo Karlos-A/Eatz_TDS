@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Eatz</title>
+    <link rel="stylesheet" href="/style.css"> 
+</head>
+<body>
+    <header class="navbar is-solid" id="main-navbar">
+        <div class="navbar__container">
+            <a href="/home" class="navbar__brand">Eatz</a>
+            <button class="navbar__toggle" id="navbarToggle" aria-label="Abrir navegación" aria-expanded="false" aria-controls="navbarMenu">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </button>
+            <nav id="navbarMenu" class="navbar__menu" role="navigation">
+                <ul class="navbar__list">
+                    <li class="navbar__item"><a href="/restaurants" class="navbar__link">Restaurantes</a></li>
+                    <li class="navbar__item"><a href="/mis-pedidos" class="navbar__link">Mis pedidos</a></li>
+                    <li class="navbar__item"><a href="/" class="navbar__link">Cerrar sesión</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+<!-- =====================================================================
+       VISTA: restaurants.html
+       Rol requerido: 'user' (Comensal autenticado con JWT)
+       Endpoint principal: GET /api/restaurants
+       Reglas de negocio:
+       - Muestra el catálogo general de restaurantes activos y con suscripción
+         vigente (free_trial o plan activo).
+       - Cada tarjeta enlaza a restaurant-menu.html?id=<restaurantId> para ver
+         su menú y realizar un pedido directo.
+       - Incluye barra de búsqueda/filtro en cliente por nombre o categoría.
+  ====================================================================== -->
+
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h2>Restaurantes Disponibles</h2>
+        <p class="subtitle">Pide directo a negocios locales con suscripción activa, sin comisiones extra.</p>
+      </div>
+
+      <!-- Filtros de búsqueda rápida en frontend -->
+      <div class="filters-bar">
+        <input
+          type="search"
+          id="searchRestaurantInput"
+          placeholder="Buscar por nombre o descripción..."
+          aria-label="Buscar restaurante"
+        />
+        <select id="categoryFilterSelect" aria-label="Filtrar por categoría">
+          <option value="">Todas las categorías</option>
+          <!-- Opciones pobladas dinámicamente desde los restaurantes cargados -->
+        </select>
+      </div>
+    </section>
+
+    <!-- Contenedor para alertas de red o errores HTTP (500, 401) -->
+    <div id="restaurantsAlert" class="alert alert-error" role="alert" hidden></div>
+
+    <!-- Indicador de carga mientras responde GET /api/restaurants -->
+    <div id="restaurantsLoading" class="loading-state">
+      Cargando catálogo de restaurantes...
+    </div>
+
+    <!-- Estado vacío si no hay restaurantes vigentes o no coinciden con el filtro -->
+    <div id="restaurantsEmptyState" class="empty-state" hidden>
+      <p>No se encontraron restaurantes disponibles en este momento.</p>
+    </div>
+
+    <!-- Grid donde JS renderizará las tarjetas de cada restaurante -->
+    <section id="restaurantsGrid" class="cards-grid" aria-live="polite">
+      <!-- Ejemplo de estructura de tarjeta que inyectará JS:
+      <article class="card restaurant-card">
+        <div class="card-header">
+          <h3>Nombre del Restaurante</h3>
+          <span class="tag">Categoría</span>
+        </div>
+        <p class="card-description">Descripción del negocio...</p>
+        <ul class="card-meta">
+          <li><strong>Dirección:</strong> Calle #123</li>
+          <li><strong>Teléfono:</strong> 33-1234-5678</li>
+        </ul>
+        <div class="card-actions">
+          <a href="/restaurant-menu?id=RESTAURANT_ID" class="btn btn-primary btn-block">
+            Ver Menú y Pedir
+          </a>
+        </div>
+      </article>
+      -->
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Eatz &copy; 2026 — Catálogo de Restaurantes</p>
+  </footer>
+
+  <!-- Helper de API y lógica de vista -->
+  <script src="/js/api.js"></script>
+</body>
+</html>

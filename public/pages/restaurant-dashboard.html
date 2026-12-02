@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Eatz</title>
+    <link rel="stylesheet" href="/style.css"> 
+</head>
+<body>
+    <header class="navbar is-solid" id="main-navbar">
+        <div class="navbar__container">
+            <a href="/home" class="navbar__brand">Eatz</a>
+            <button class="navbar__toggle" id="navbarToggle" aria-label="Abrir navegación" aria-expanded="false" aria-controls="navbarMenu">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </button>
+            <nav id="navbarMenu" class="navbar__menu" role="navigation">
+                <ul class="navbar__list">
+                    <li class="navbar__item"><a href="/restaurant-dashboard" class="navbar__link">Panel</a></li>
+                    <li class="navbar__item"><a href="/menu-management" class="navbar__link">Menú</a></li>
+                    <li class="navbar__item"><a href="/notifications" class="navbar__link">Avisos</a></li>
+                    <li class="navbar__item"><a href="/subscription" class="navbar__link">Suscripción</a></li>
+                    <li class="navbar__item"><a href="/" class="navbar__link">Cerrar sesión</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+<!-- =====================================================================
+       VISTA: restaurant-dashboard.html
+       Rol requerido: 'client' (Dueño de restaurante autenticado con JWT)
+       Endpoints API:
+       - POST /api/restaurants       -> Crear perfil comercial del restaurante
+       - PUT /api/restaurants/:id    -> Editar perfil comercial del restaurante
+       - GET /api/orders/restaurant/:restaurantId -> Consultar pedidos entrantes
+       - PATCH /api/orders/:id/status -> Cambiar estatus de pedido ({ status })
+       - Módulo previsto (Sección 9): Bandeja de notificaciones en tiempo real
+         para alertar sobre nuevos pedidos y vencimientos de suscripción.
+       Reglas de negocio:
+       - Operaciones comerciales (crear/editar restaurante, gestionar órdenes)
+         requieren suscripción vigente (403 SUBSCRIPTION_REQUIRED /
+         SUBSCRIPTION_EXPIRED) y cuenta activa (403 ACCOUNT_INACTIVE).
+  ====================================================================== -->
+
+  <main class="container">
+    <!-- Alertas generales o de restricción de suscripción (403 SUBSCRIPTION_EXPIRED / REQUIRED) -->
+    <div id="dashboardAlert" class="alert" role="alert" hidden></div>
+
+    <!-- Bandeja de Notificaciones del Restaurante (Próximo paso: Socket.IO / Avisos de plan y órdenes) -->
+    <section id="clientNotificationsPanel" class="card notifications-panel">
+      <div class="panel-header">
+        <h3>Notificaciones y Alertas Operativas</h3>
+        <button type="button" id="btnClearClientNotifs" class="btn btn-outline btn-sm">
+          Limpiar avisos
+        </button>
+      </div>
+      <div id="clientNotificationsEmpty" class="empty-state-sm">
+        Sin notificaciones recientes de nuevos pedidos o vencimiento de plan.
+      </div>
+      <ul id="clientNotificationsList" class="notifications-list" hidden>
+        <!-- Avisos dinámicos de nuevos pedidos o avisos preventivos de expiración -->
+      </ul>
+    </section>
+
+    <!-- Sección 1: Perfil Comercial del Restaurante (POST / PUT /api/restaurants) -->
+    <section class="card restaurant-profile-section">
+      <div class="panel-header">
+        <div>
+          <h2>Perfil Comercial del Restaurante</h2>
+          <p class="subtitle">Registra o actualiza los datos visibles de tu negocio para los comensales.</p>
+        </div>
+        <span id="restaurantSubscriptionStatusBadge" class="status-badge">Verificando plan...</span>
+      </div>
+
+      <form id="restaurantProfileForm" novalidate>
+        <!-- Campo oculto para almacenar el ID del restaurante cuando ya exista (PUT /api/restaurants/:id) -->
+        <input type="hidden" id="restaurantId" name="restaurantId" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="restName">Nombre del restaurante</label>
+            <input type="text" id="restName" name="name" placeholder="Ej. Tacos El Norteño" required />
+          </div>
+
+          <div class="form-group">
+            <label for="restCategory">Categoría</label>
+            <input type="text" id="restCategory" name="category" placeholder="Ej. Mexicana, Pizzas, Sushi" required />
+          </div>
+
+          <div class="form-group">
+            <label for="restPhone">Teléfono de contacto</label>
+            <input type="tel" id="restPhone" name="phone" placeholder="33 0000 0000" required />
+          </div>
+
+          <div class="form-group">
+            <label for="restAddress">Dirección</label>
+            <input type="text" id="restAddress" name="address" placeholder="Av. Principal #450" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="restDescription">Descripción</label>
+          <textarea
+            id="restDescription"
+            name="description"
+            rows="2"
+            placeholder="Describe tu especialidad, horario o propuesta culinaria..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="btnSaveRestaurant" class="btn btn-primary">
+            Guardar Perfil de Restaurante
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Sección 2: Pedidos Entrantes (GET /api/orders/restaurant/:restaurantId y PATCH /api/orders/:id/status) -->
+    <section class="card incoming-orders-section">
+      <div class="panel-header">
+        <div>
+          <h3>Pedidos Entrantes</h3>
+          <p class="subtitle">Revisa las órdenes directas y actualiza su estado de preparación o entrega.</p>
+        </div>
+        <div class="filters-bar">
+          <select id="incomingOrderStatusFilter" aria-label="Filtrar pedidos entrantes">
+            <option value="">Todos los estados</option>
+            <option value="pending">Pendiente (pending)</option>
+            <option value="preparing">En preparación (preparing)</option>
+            <option value="ready">Listo (ready)</option>
+            <option value="delivered">Entregado (delivered)</option>
+            <option value="cancelled">Cancelado (cancelled)</option>
+          </select>
+          <button type="button" id="btnRefreshIncomingOrders" class="btn btn-secondary btn-sm">
+            Actualizar Pedidos
+          </button>
+        </div>
+      </div>
+
+      <div id="incomingOrdersLoading" class="loading-state">Cargando pedidos del restaurante...</div>
+      <div id="incomingOrdersEmpty" class="empty-state" hidden>
+        No hay pedidos registrados para tu restaurante todavía.
+      </div>
+
+      <!-- Contenedor donde JS renderizará cada pedido entrante y su selector de estado -->
+      <div id="incomingOrdersList" class="orders-list">
+        <!-- Estructura de referencia por orden:
+        <article class="card order-card">
+          <div class="order-header">
+            <div>
+              <strong>Pedido #ID</strong>
+              <span class="order-date">Fecha</span>
+            </div>
+            <div class="order-status-control">
+              <label for="status-ID" class="sr-only">Estado</label>
+              <select id="status-ID" data-order-id="ID" class="order-status-select">
+                <option value="pending">pending</option>
+                <option value="preparing">preparing</option>
+                <option value="ready">ready</option>
+                <option value="delivered">delivered</option>
+                <option value="cancelled">cancelled</option>
+              </select>
+            </div>
+          </div>
+          <ul class="order-items-breakdown">
+            <li>2x Platillo — $200.00</li>
+          </ul>
+          <div class="order-footer">
+            <span>Entrega: Dirección del comensal &bull; Pago: card</span>
+            <strong>Total: $200.00</strong>
+          </div>
+        </article>
+        -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Eatz &copy; 2026 — Operación de Restaurante</p>
+  </footer>
+
+  <!-- Helper de API y lógica del panel -->
+  <script src="/js/api.js"></script>
+</body>
+</html>

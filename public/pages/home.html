@@ -15,10 +15,8 @@
             </button>
             <nav id="navbarMenu" class="navbar__menu" role="navigation">
                 <ul class="navbar__list">
-                    <li class="navbar__item"><a href="/menu" class="navbar__link">Menú</a></li>
                     <li class="navbar__item"><a href="/restaurants" class="navbar__link">Restaurantes</a></li>
-                    <li class="navbar__item"><a href="/carrito" class="navbar__link">Carrito</a></li>
-                    <li class="navbar__item"><a href="/perfil" class="navbar__link">Mi Perfil</a></li>
+                    <li class="navbar__item"><a href="/mis-pedidos" class="navbar__link">Mis pedidos</a></li>
                     <li class="navbar__item"><a href="/" class="navbar__link">Cerrar sesión</a></li>
                 </ul>
             </nav>
@@ -31,6 +29,7 @@
         <p>Esta navegación está disponible para el usuario autenticado.</p>
     </main>
 
+    <script src="/js/api.js"></script>
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         const navbarToggle = document.getElementById('navbarToggle');

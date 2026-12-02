@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Eatz</title>
+    <link rel="stylesheet" href="/style.css"> 
+</head>
+<body>
+    <header class="navbar is-solid" id="main-navbar">
+        <div class="navbar__container">
+            <a href="/home" class="navbar__brand">Eatz</a>
+            <button class="navbar__toggle" id="navbarToggle" aria-label="Abrir navegación" aria-expanded="false" aria-controls="navbarMenu">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </button>
+            <nav id="navbarMenu" class="navbar__menu" role="navigation">
+                <ul class="navbar__list">
+                    <li class="navbar__item"><a href="/restaurant-dashboard" class="navbar__link">Panel</a></li>
+                    <li class="navbar__item"><a href="/menu-management" class="navbar__link">Menú</a></li>
+                    <li class="navbar__item"><a href="/notifications" class="navbar__link">Avisos</a></li>
+                    <li class="navbar__item"><a href="/subscription" class="navbar__link">Suscripción</a></li>
+                    <li class="navbar__item"><a href="/" class="navbar__link">Cerrar sesión</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+<!-- =====================================================================
+       VISTA: menu-management.html
+       Rol requerido: 'client' (Dueño de restaurante autenticado con JWT)
+       Endpoints API (Sección 6.3):
+       - GET /api/menu-items/restaurant/:restaurantId -> Listar platillos
+       - POST /api/menu-items -> Crear platillo
+         Body: { restaurantId, name, description, price, category, available }
+       - PUT /api/menu-items/:id -> Editar platillo (ej. price, available, etc.)
+       - DELETE /api/menu-items/:id -> Eliminar platillo
+       Reglas de negocio:
+       - Se valida propiedad del restaurante (ownerId) y suscripción vigente.
+       - Los cálculos monetarios se manejan de forma segura (aritmética en
+         centavos en capa de servicios antes de persistir en MongoDB).
+  ====================================================================== -->
+
+
+  <main class="container">
+    <div id="menuMgmtAlert" class="alert" role="alert" hidden></div>
+
+    <section class="page-header">
+      <div>
+        <h2>Gestión de Menú y Platillos</h2>
+        <p class="subtitle">Agrega, edita precios o disponibilidad y administra los platillos de tu carta.</p>
+      </div>
+      <button type="button" id="btnResetDishForm" class="btn btn-secondary">
+        + Nuevo Platillo
+      </button>
+    </section>
+
+    <div class="menu-mgmt-layout">
+      <!-- Formulario de Alta / Edición de Platillo (POST /api/menu-items | PUT /api/menu-items/:id) -->
+      <section class="card dish-form-card">
+        <h3 id="dishFormTitle">Agregar Nuevo Platillo</h3>
+
+        <form id="dishForm" novalidate>
+          <!-- Si tiene valor, JS enviará PUT /api/menu-items/:id; si está vacío, POST /api/menu-items -->
+          <input type="hidden" id="dishId" name="dishId" />
+          <input type="hidden" id="dishRestaurantId" name="restaurantId" />
+
+          <div class="form-group">
+            <label for="dishName">Nombre del platillo</label>
+            <input type="text" id="dishName" name="name" placeholder="Ej. Enchiladas Suizas" required />
+          </div>
+
+          <div class="form-group">
+            <label for="dishCategory">Categoría</label>
+            <input type="text" id="dishCategory" name="category" placeholder="Ej. Platos fuertes, Bebidas" required />
+          </div>
+
+          <div class="form-group">
+            <label for="dishPrice">Precio</label>
+            <input
+              type="number"
+              id="dishPrice"
+              name="price"
+              step="0.01"
+              min="0"
+              placeholder="120.00"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="dishDescription">Descripción</label>
+            <textarea
+              id="dishDescription"
+              name="description"
+              rows="2"
+              placeholder="Ingredientes o porción..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label for="dishAvailable">
+              <input type="checkbox" id="dishAvailable" name="available" checked />
+              Disponible para venta
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btnSaveDish" class="btn btn-primary btn-block">
+              Guardar Platillo
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Listado / Tabla de Platillos del Restaurante -->
+      <section class="card dish-list-card">
+        <div class="panel-header">
+          <h3>Platillos Registrados</h3>
+          <input
+            type="search"
+            id="filterManagedDishesInput"
+            placeholder="Buscar platillo..."
+            aria-label="Buscar platillo"
+          />
+        </div>
+
+        <div id="managedDishesLoading" class="loading-state">Cargando platillos...</div>
+        <div id="managedDishesEmpty" class="empty-state" hidden>
+          Aún no tienes platillos en tu menú. Usa el formulario para crear el primero.
+        </div>
+
+        <div class="table-responsive">
+          <table id="managedDishesTable" class="data-table">
+            <thead>
+              <tr>
+                <th>Platillo</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="managedDishesTbody">
+              <!-- Filas inyectadas por JS con botones de Editar (PUT) y Eliminar (DELETE) -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Eatz &copy; 2026 — Administración de Menú</p>
+  </footer>
+
+  <!-- Helper de API y lógica de gestión de platillos -->
+  <script src="/js/api.js"></script>
+</body>
+</html>

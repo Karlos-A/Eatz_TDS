@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Eatz</title>
+    <link rel="stylesheet" href="/style.css"> 
+</head>
+<body>
+    <header class="navbar is-solid" id="main-navbar">
+        <div class="navbar__container">
+            <a href="/home" class="navbar__brand">Eatz</a>
+            <button class="navbar__toggle" id="navbarToggle" aria-label="Abrir navegación" aria-expanded="false" aria-controls="navbarMenu">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </button>
+            <nav id="navbarMenu" class="navbar__menu" role="navigation">
+                <ul class="navbar__list">
+                    <li class="navbar__item"><a href="/admin/clients" class="navbar__link">Clientes</a></li>
+                    <li class="navbar__item"><a href="/admin/subscriptions" class="navbar__link">Suscripciones</a></li>
+                    <li class="navbar__item"><a href="/" class="navbar__link">Cerrar sesión</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+<!-- =====================================================================
+       VISTA: admin-subscriptions.html
+       Rol requerido: 'admin' (Administrador autenticado con JWT)
+       Endpoints API (Sección 6.6):
+       - GET /api/subscriptions
+         -> Auditar las suscripciones registradas.
+            Query opcional: { status, plan, page, limit }
+       - POST /api/subscriptions/verify-expirations
+         -> Ejecutar corte manual de planes vencidos (barrido de fechas de
+            corte que en Entregable 3 se automatizará mediante CronJobs).
+       Responses:
+       - GET /api/subscriptions -> 200 + Arreglo de suscripciones
+       - POST /api/subscriptions/verify-expirations -> 200 + Reporte de
+         actualizaciones
+  ====================================================================== -->
+
+
+  <main class="container">
+    <div id="adminSubsAlert" class="alert" role="alert" hidden></div>
+
+    <section class="page-header">
+      <div>
+        <h2>Auditoría de Suscripciones y Cortes</h2>
+        <p class="subtitle">
+          Supervisa vigencias, planes (<code>free_trial</code>, 1, 6 y 12 meses) y ejecuta el corte
+          de suscripciones vencidas.
+        </p>
+      </div>
+
+      <!-- Acción manual de corte de vencidos (previa a automatización con CronJobs en E3) -->
+      <button type="button" id="btnVerifyExpirations" class="btn btn-primary">
+        Ejecutar Corte de Vencidas Ahora
+      </button>
+    </section>
+
+    <!-- Resultado del último barrido manual de expiraciones -->
+    <section id="expirationReportCard" class="card report-summary-card" hidden>
+      <h3>Último Reporte de Expiraciones</h3>
+      <pre id="expirationReportOutput" class="report-json"></pre>
+    </section>
+
+    <!-- Filtros de auditoría (GET /api/subscriptions?status=&plan=&page=&limit=) -->
+    <section class="card filters-card">
+      <form id="auditSubsFilterForm" class="filters-form">
+        <div class="form-group">
+          <label for="auditStatusFilter">Estado</label>
+          <select id="auditStatusFilter" name="status">
+            <option value="">Todos</option>
+            <option value="active">Activa (active)</option>
+            <option value="trial">Prueba (free_trial / trial)</option>
+            <option value="expired">Vencida (expired)</option>
+            <option value="cancelled">Cancelada (cancelled)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="auditPlanFilter">Plan</label>
+          <select id="auditPlanFilter" name="plan">
+            <option value="">Todos los planes</option>
+            <option value="free_trial">Free Trial (31 días)</option>
+            <option value="1_month">1 mes</option>
+            <option value="6_months">6 meses</option>
+            <option value="12_months">12 meses</option>
+          </select>
+        </div>
+
+        <div class="form-group align-end">
+          <button type="submit" id="btnFilterSubs" class="btn btn-secondary">
+            Filtrar Suscripciones
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Tabla de suscripciones registradas -->
+    <section class="card">
+      <div class="panel-header">
+        <h3>Suscripciones Registradas</h3>
+      </div>
+
+      <div id="adminSubsLoading" class="loading-state">Cargando suscripciones...</div>
+      <div id="adminSubsEmpty" class="empty-state" hidden>
+        No se encontraron suscripciones con los criterios seleccionados.
+      </div>
+
+      <div class="table-responsive">
+        <table id="adminSubsTable" class="data-table">
+          <thead>
+            <tr>
+              <th>Cliente / Restaurante</th>
+              <th>Plan</th>
+              <th>Estado</th>
+              <th>Inicio</th>
+              <th>Vencimiento (endDate)</th>
+            </tr>
+          </thead>
+          <tbody id="adminSubsTbody">
+            <!-- Filas inyectadas por JS desde GET /api/subscriptions -->
+          </tbody>
+        </table>
+      </div>
+
+      <div id="subsPagination" class="pagination-bar">
+        <button type="button" id="btnPrevSubsPage" class="btn btn-outline btn-sm" disabled>
+          &larr; Anterior
+        </button>
+        <span id="subsPageIndicator">Página 1</span>
+        <button type="button" id="btnNextSubsPage" class="btn btn-outline btn-sm">
+          Siguiente &rarr;
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Eatz &copy; 2026 — Auditoría de Suscripciones</p>
+  </footer>
+
+  <!-- Helper de API y lógica de auditoría -->
+  <script src="/js/api.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Eatz</title>
+    <link rel="stylesheet" href="/style.css"> 
+</head>
+<body>
+    <header class="navbar is-solid" id="main-navbar">
+        <div class="navbar__container">
+            <a href="/home" class="navbar__brand">Eatz</a>
+            <button class="navbar__toggle" id="navbarToggle" aria-label="Abrir navegación" aria-expanded="false" aria-controls="navbarMenu">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </button>
+            <nav id="navbarMenu" class="navbar__menu" role="navigation">
+                <ul class="navbar__list">
+                    <li class="navbar__item"><a href="/restaurant-dashboard" class="navbar__link">Panel</a></li>
+                    <li class="navbar__item"><a href="/menu-management" class="navbar__link">Menú</a></li>
+                    <li class="navbar__item"><a href="/analytics" class="navbar__link">Analítica</a></li>
+                    <li class="navbar__item"><a href="/subscription" class="navbar__link">Suscripción</a></li>
+                    <li class="navbar__item"><a href="/" class="navbar__link">Cerrar sesión</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+<body>
+  <!-- =====================================================================
+       VISTA: analytics.html
+       Rol requerido: 'client' (Dueño de restaurante autenticado con JWT)
+       Estado en Entrega 2 (Sección 1.6 y Sección 9 - Próximos Pasos):
+       - Módulo previsto para Entregable 3: agregaciones en MongoDB para
+         estadísticas de ingresos, platillos más vendidos y volumen de
+         órdenes por periodo para cada restaurante, con descarga en CSV/PDF.
+       - Esta vista HTML deja lista la estructura de filtros por periodo,
+         tarjetas de métricas (cálculo monetario en centavos), tabla de
+         platillos más vendidos y botones de exportación CSV / PDF.
+  ====================================================================== -->
+
+
+  <main class="container">
+    <div id="analyticsAlert" class="alert" role="alert" hidden></div>
+
+    <section class="page-header">
+      <div>
+        <h2>Analytics y Reportes Descargables</h2>
+        <p class="subtitle">
+          Consulta ingresos, volumen de órdenes y platillos más vendidos por periodo, y descarga
+          reportes en CSV o PDF.
+        </p>
+      </div>
+
+      <!-- Botones de exportación previstos para el módulo de reportes -->
+      <div class="export-actions">
+        <button type="button" id="btnExportCsv" class="btn btn-secondary">
+          Descargar CSV
+        </button>
+        <button type="button" id="btnExportPdf" class="btn btn-primary">
+          Descargar PDF
+        </button>
+      </div>
+    </section>
+
+    <!-- Filtros de periodo -->
+    <section class="card filters-card">
+      <form id="analyticsFilterForm" class="filters-form">
+        <div class="form-group">
+          <label for="periodPreset">Periodo</label>
+          <select id="periodPreset" name="period">
+            <option value="last_7_days">Últimos 7 días</option>
+            <option value="last_30_days" selected>Últimos 30 días</option>
+            <option value="current_month">Mes actual</option>
+            <option value="custom">Rango personalizado</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="startDate">Desde</label>
+          <input type="date" id="startDate" name="startDate" />
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">Hasta</label>
+          <input type="date" id="endDate" name="endDate" />
+        </div>
+
+        <div class="form-group align-end">
+          <button type="submit" id="btnLoadAnalytics" class="btn btn-primary">
+            Aplicar Filtro
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- KPIs principales del periodo -->
+    <section class="stats-grid" aria-label="Indicadores de rendimiento">
+      <article class="card stat-box">
+        <span class="stat-label">Ingresos del periodo</span>
+        <strong id="kpiRevenue" class="stat-value">$0.00</strong>
+      </article>
+      <article class="card stat-box">
+        <span class="stat-label">Volumen de órdenes</span>
+        <strong id="kpiOrdersCount" class="stat-value">0</strong>
+      </article>
+      <article class="card stat-box">
+        <span class="stat-label">Ticket promedio</span>
+        <strong id="kpiAvgTicket" class="stat-value">$0.00</strong>
+      </article>
+      <article class="card stat-box">
+        <span class="stat-label">Platillo líder</span>
+        <strong id="kpiTopDish" class="stat-value">—</strong>
+      </article>
+    </section>
+
+    <!-- Tabla de platillos más vendidos y volumen por periodo -->
+    <section class="card top-dishes-section">
+      <div class="panel-header">
+        <h3>Platillos Más Vendidos y Desglose por Periodo</h3>
+      </div>
+
+      <div id="analyticsLoading" class="loading-state" hidden>Cargando estadísticas...</div>
+      <div id="analyticsEmpty" class="empty-state">
+        Aún no hay datos analíticos disponibles o el endpoint de agregaciones está en desarrollo (Entregable 3).
+      </div>
+
+      <div class="table-responsive">
+        <table id="topDishesTable" class="data-table">
+          <thead>
+            <tr>
+              <th>Platillo</th>
+              <th>Unidades Vendidas</th>
+              <th>Ingresos Generados</th>
+              <th>Participación</th>
+            </tr>
+          </thead>
+          <tbody id="topDishesTbody">
+            <!-- Filas pobladas dinámicamente desde agregaciones de MongoDB -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Eatz &copy; 2026 — Analytics de Restaurante</p>
+  </footer>
+
+  <!-- Helper de API y lógica de reportes -->
+  <script src="/js/api.js"></script>
+</body>
+</html>

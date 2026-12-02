@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Eatz</title>
+    <link rel="stylesheet" href="/style.css"> 
+</head>
+<body>
+    <header class="navbar is-solid" id="main-navbar">
+        <div class="navbar__container">
+            <a href="/home" class="navbar__brand">Eatz</a>
+            <button class="navbar__toggle" id="navbarToggle" aria-label="Abrir navegación" aria-expanded="false" aria-controls="navbarMenu">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </button>
+            <nav id="navbarMenu" class="navbar__menu" role="navigation">
+                <ul class="navbar__list">
+                    <li class="navbar__item"><a href="/restaurant-dashboard" class="navbar__link">Panel</a></li>
+                    <li class="navbar__item"><a href="/menu-management" class="navbar__link">Menú</a></li>
+                    <li class="navbar__item"><a href="/notifications" class="navbar__link">Avisos</a></li>
+                    <li class="navbar__item"><a href="/subscription" class="navbar__link">Suscripción</a></li>
+                    <li class="navbar__item"><a href="/" class="navbar__link">Cerrar sesión</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+<!-- =====================================================================
+       VISTA: subscription.html
+       Rol requerido: 'client' (Dueño de restaurante autenticado con JWT)
+       Endpoints API:
+       - GET /api/subscriptions/me
+         -> Consulta detalles de suscripción, plan actual, fechas de vigencia
+            y días restantes.
+       - POST /api/subscriptions
+         -> Contratar o renovar plan comercial.
+            Body: { "plan": "1_month" | "6_months" | "12_months" (o plan vigente),
+                    "paymentMethod": "on_delivery" | "card" }
+       - PATCH /api/subscriptions/cancel
+         -> Cancelar renovación activa del plan.
+       Reglas de negocio (Sección 1.4, 4, 5.5 y 6.6):
+       - Al ser dado de alta por el Admin, el cliente recibe automáticamente
+         una prueba gratuita (free_trial) de 31 días (usable una sola vez:
+         409 TRIAL_ALREADY_USED si se intenta reactivar el trial).
+       - Planes comerciales disponibles: 1, 6 y 12 meses.
+       - Si la suscripción vence (endDate superada), se bloquean operaciones
+         comerciales con 403 SUBSCRIPTION_EXPIRED.
+  ====================================================================== -->
+
+
+  <main class="container">
+    <div id="subscriptionAlert" class="alert" role="alert" hidden></div>
+
+    <!-- Estado actual de la suscripción (GET /api/subscriptions/me) -->
+    <section class="card subscription-status-card">
+      <div class="panel-header">
+        <div>
+          <h2>Estado de tu Suscripción</h2>
+          <p class="subtitle">Mantén tu plan vigente para operar tu restaurante y recibir pedidos directos.</p>
+        </div>
+        <span id="currentSubBadge" class="status-badge">Cargando...</span>
+      </div>
+
+      <div id="subscriptionDetailsGrid" class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Plan actual</span>
+          <strong id="subPlanName" class="stat-value">—</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Días restantes</span>
+          <strong id="subRemainingDays" class="stat-value">—</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Fecha de inicio</span>
+          <strong id="subStartDate" class="stat-value">—</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Fecha de vencimiento (endDate)</span>
+          <strong id="subEndDate" class="stat-value">—</strong>
+        </div>
+      </div>
+
+      <div class="card-actions subscription-actions">
+        <button type="button" id="btnCancelSubscription" class="btn btn-danger">
+          Cancelar Renovación Activa
+        </button>
+      </div>
+    </section>
+
+    <!-- Contratar o renovar plan comercial (POST /api/subscriptions) -->
+    <section class="card subscription-plans-section">
+      <h3>Contratar o Renovar Plan Comercial</h3>
+      <p class="subtitle">
+        Selecciona un plan de 1, 6 o 12 meses. La prueba gratuita de 31 días se otorga al alta
+        inicial y solo puede utilizarse una vez.
+      </p>
+
+      <form id="subscribePlanForm" novalidate>
+        <div class="plans-grid" role="radiogroup" aria-label="Planes de suscripción">
+          <label class="plan-option card">
+            <input type="radio" name="plan" value="1_month" checked />
+            <div class="plan-body">
+              <h4>Plan 1 Mes</h4>
+              <p>Ideal para operación mensual flexible sin comisiones por pedido.</p>
+              <strong class="plan-tag">Vigencia: 1 mes</strong>
+            </div>
+          </label>
+
+          <label class="plan-option card">
+            <input type="radio" name="plan" value="6_months" />
+            <div class="plan-body">
+              <h4>Plan 6 Meses</h4>
+              <p>Continuidad semestral para consolidar tu canal de pedidos directos.</p>
+              <strong class="plan-tag">Vigencia: 6 meses</strong>
+            </div>
+          </label>
+
+          <label class="plan-option card">
+            <input type="radio" name="plan" value="12_months" />
+            <div class="plan-body">
+              <h4>Plan 12 Meses</h4>
+              <p>Cobertura anual para operación estable a cuota fija.</p>
+              <strong class="plan-tag">Vigencia: 12 meses</strong>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-group sub-payment-group">
+          <label for="subPaymentMethod">Método de pago</label>
+          <select id="subPaymentMethod" name="paymentMethod" required>
+            <option value="card">Tarjeta (Pago simulado)</option>
+            <option value="on_delivery">Pago contra entrega / Coordinado</option>
+          </select>
+        </div>
+
+        <button type="submit" id="btnSubscribeSubmit" class="btn btn-primary">
+          Activar / Renovar Suscripción
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Eatz &copy; 2026 — Gestión de Suscripciones</p>
+  </footer>
+
+  <!-- Helper de API y lógica de suscripciones -->
+  <script src="/js/api.js"></script>
+</body>
+</html>

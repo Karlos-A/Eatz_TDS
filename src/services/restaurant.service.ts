@@ -48,14 +48,21 @@ export class RestaurantService {
       Restaurant.find(query).populate('ownerId', 'name').sort('name'),
       Restaurant.countDocuments(query)
     ]);
-    const ownerIds = restaurants.map((restaurant) => restaurant.ownerId);
+    const ownerIds = restaurants.map((restaurant) => {
+      const owner = restaurant.ownerId as unknown as { _id?: unknown; toString(): string };
+      return owner && owner._id ? owner._id : owner;
+    });
     const activeSubscriptions = await Subscription.find({
       ownerId: { $in: ownerIds },
       status: 'active',
       endDate: { $gte: new Date() }
     }).select('ownerId');
     const visibleOwnerIds = new Set(activeSubscriptions.map((sub) => sub.ownerId.toString()));
-    const visible = restaurants.filter((restaurant) => visibleOwnerIds.has(restaurant.ownerId.toString()));
+    const visible = restaurants.filter((restaurant) => {
+      const owner = restaurant.ownerId as unknown as { _id?: unknown; toString(): string };
+      const ownerId = owner && owner._id ? owner._id.toString() : owner.toString();
+      return visibleOwnerIds.has(ownerId);
+    });
     const items = visible.slice(pagination.skip, pagination.skip + pagination.limit);
     return { items, total: visible.length, page: pagination.page, limit: pagination.limit, pages: Math.ceil(visible.length / pagination.limit) };
   }

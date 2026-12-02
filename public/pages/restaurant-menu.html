@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Eatz</title>
+    <link rel="stylesheet" href="/style.css"> 
+</head>
+<body>
+    <header class="navbar is-solid" id="main-navbar">
+        <div class="navbar__container">
+            <a href="/home" class="navbar__brand">Eatz</a>
+            <button class="navbar__toggle" id="navbarToggle" aria-label="Abrir navegación" aria-expanded="false" aria-controls="navbarMenu">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </button>
+            <nav id="navbarMenu" class="navbar__menu" role="navigation">
+                <ul class="navbar__list">
+                    <li class="navbar__item"><a href="/restaurants" class="navbar__link">Restaurantes</a></li>
+                    <li class="navbar__item"><a href="/mis-pedidos" class="navbar__link">Mis pedidos</a></li>
+                    <li class="navbar__item"><a href="/" class="navbar__link">Cerrar sesión</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+  <!-- =====================================================================
+       VISTA: restaurant-menu.html
+       Rol requerido: 'user' (Comensal autenticado con JWT)
+       Parámetro URL esperado: ?id=<restaurantId>
+       Endpoints API:
+       1. GET /api/restaurants/:id
+          -> Obtiene datos del restaurante (nombre, dirección, categoría, teléfono).
+       2. GET /api/menu-items/restaurant/:restaurantId
+          -> Lista los platillos disponibles (available: true/false).
+       3. POST /api/orders
+          -> Request Body:
+             {
+               "restaurantId": string,
+               "items": [{ "menuItemId": string, "quantity": number }],
+               "deliveryAddress": string,
+               "paymentMethod": "on_delivery" | "card"
+             }
+          -> Reglas de negocio (Sección 5.3, 5.6 y 6.4):
+             * El backend calcula el total real en centavos usando los precios
+               de la base de datos (no confiar solo en el subtotal visual).
+             * Si la suscripción del dueño está vencida, la API responde
+               403 SUBSCRIPTION_EXPIRED.
+  ====================================================================== -->
+
+  <main class="container">
+    <!-- Contenedor para errores críticos (404 restaurante no existe, 403 SUBSCRIPTION_EXPIRED) -->
+    <div id="menuPageAlert" class="alert alert-error" role="alert" hidden></div>
+
+    <!-- Encabezado con información del restaurante (GET /api/restaurants/:id) -->
+    <section id="restaurantDetailHeader" class="restaurant-banner">
+      <div class="banner-info">
+        <span id="restaurantCategory" class="tag">Categoría</span>
+        <h2 id="restaurantName">Cargando restaurante...</h2>
+        <p id="restaurantDescription" class="subtitle"></p>
+        <p class="meta-line">
+          <span id="restaurantAddress"></span> &bull; <span id="restaurantPhone"></span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Layout de 2 columnas: Catálogo de Platillos (izq) + Carrito/Checkout (der) -->
+    <div class="menu-checkout-layout">
+      <!-- Columna 1: Lista de platillos del restaurante -->
+      <section class="menu-section">
+        <div class="section-header">
+          <h3>Menú del Restaurante</h3>
+          <input
+            type="search"
+            id="searchDishInput"
+            placeholder="Filtrar platillos..."
+            aria-label="Filtrar platillos"
+          />
+        </div>
+
+        <div id="menuItemsLoading" class="loading-state">Cargando platillos...</div>
+        <div id="menuItemsEmpty" class="empty-state" hidden>
+          Este restaurante aún no tiene platillos registrados.
+        </div>
+
+        <!-- Contenedor donde JS inyectará cada platillo con botón "+ Agregar" -->
+        <div id="menuItemsList" class="menu-items-grid">
+          <!-- Estructura de referencia por platillo:
+          <article class="card menu-item-card">
+            <div class="item-info">
+              <h4>Nombre del Platillo</h4>
+              <span class="tag-sm">Categoría</span>
+              <p>Descripción del platillo...</p>
+              <strong class="price">$120.00</strong>
+            </div>
+            <div class="item-controls">
+              <button type="button" class="btn btn-primary btn-sm">Agregar</button>
+            </div>
+          </article>
+          -->
+        </div>
+      </section>
+
+      <!-- Columna 2: Resumen del pedido y formulario POST /api/orders -->
+      <aside class="cart-sidebar">
+        <div class="card cart-card">
+          <h3>Tu Pedido</h3>
+
+          <!-- Lista de ítems agregados al carrito local -->
+          <div id="cartEmptyMessage" class="empty-state-sm">
+            Aún no has agregado platillos a tu orden.
+          </div>
+
+          <ul id="cartItemsList" class="cart-items-list" hidden>
+            <!-- Ítems dinámicos: nombre, cantidad (- / +), subtotal -->
+          </ul>
+
+          <div class="cart-summary">
+            <div class="summary-row">
+              <span>Total estimado:</span>
+              <strong id="cartEstimatedTotal">$0.00</strong>
+            </div>
+            <p class="hint">* El total final es verificado por el servidor al confirmar.</p>
+          </div>
+
+          <!-- Formulario de envío de orden hacia POST /api/orders -->
+          <form id="createOrderForm" novalidate>
+            <div class="form-group">
+              <label for="deliveryAddress">Dirección de entrega</label>
+              <textarea
+                id="deliveryAddress"
+                name="deliveryAddress"
+                rows="2"
+                placeholder="Calle, número, colonia y referencias..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="paymentMethod">Método de pago</label>
+              <!-- Valores exactos documentados en Sección 6.4: on_delivery | card -->
+              <select id="paymentMethod" name="paymentMethod" required>
+                <option value="on_delivery">Pago contra entrega (Efectivo / Terminal)</option>
+                <option value="card">Tarjeta (Pago simulado)</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              id="btnSubmitOrder"
+              class="btn btn-primary btn-block"
+              disabled
+            >
+              Confirmar Pedido Directo
+            </button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Eatz &copy; 2026 — Pedidos sin intermediarios</p>
+  </footer>
+
+  <!-- Helper de API y lógica de carrito/orden -->
+  <script src="/js/api.js"></script>
+</body>
+</html>

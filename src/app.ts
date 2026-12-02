@@ -46,14 +46,32 @@ app.get(['/landing', '/landingPage.html'], sendPage('landingPage.html'));
 app.get(['/home', '/home.html'], sendPage('home.html'));
 app.get(['/login', '/login.html'], sendPage('login.html'));
 app.get(['/registro', '/register', '/registro.html'], sendPage('login.html'));
-app.get(['/menu', '/menu.html'], sendPage('menu.html'));
-app.get(['/restaurants', '/restaurant', '/restaurant.html'], sendPage('restaurant.html'));
-app.get(['/restaurant/:id', '/restaurants/:id'], sendPage('restaurant.html'));
-app.get(['/items', '/item', '/item.html'], sendPage('item.html'));
-app.get(['/item/:id', '/items/:id'], sendPage('item.html'));
-app.get(['/cart', '/carrito', '/carrito.html'], sendPage('carrito.html'));
-app.get(['/mis-pedidos', '/orders', '/pedidos'], sendPage('mis-pedidos.html'));
-app.get(['/perfil'], sendPage('perfil.html'));
+app.get(['/menu', '/menu.html'], sendPage('restaurant-menu.html'));
+app.get(['/restaurants', '/restaurant', '/restaurants.html', '/restaurant.html'], sendPage('restaurants.html'));
+app.get(['/restaurant/:id', '/restaurants/:id'], (request, response) => {
+  const restaurantId = Array.isArray(request.params.id)
+    ? request.params.id[0]
+    : request.params.id;
+  response.redirect(`/restaurant-menu?id=${encodeURIComponent(restaurantId)}`);
+});
+app.get(['/restaurant-menu', '/restaurant-menu.html'], sendPage('restaurant-menu.html'));
+app.get(['/items', '/item', '/item.html'], sendPage('restaurant-menu.html'));
+app.get(['/item/:id', '/items/:id'], (request, response) => {
+  const itemId = Array.isArray(request.params.id)
+    ? request.params.id[0]
+    : request.params.id;
+  response.redirect(`/restaurant-menu?id=${encodeURIComponent(itemId)}`);
+});
+app.get(['/cart', '/carrito', '/carrito.html', '/menu-restaurante'], sendPage('restaurant-menu.html'));
+app.get(['/mis-pedidos', '/my-orders', '/my-orders.html', '/orders', '/pedidos'], sendPage('my-orders.html'));
+app.get(['/perfil', '/profile'], sendPage('home.html'));
+app.get(['/notifications', '/notificaciones', '/client-notifications.html'], sendPage('client-notifications.html'));
+app.get(['/restaurant-dashboard', '/dashboard', '/restaurant-dashboard.html'], sendPage('restaurant-dashboard.html'));
+app.get(['/menu-management', '/menu-management.html'], sendPage('menu-management.html'));
+app.get(['/analytics', '/analytics.html'], sendPage('analytics.html'));
+app.get(['/subscription', '/subscription.html'], sendPage('subscription.html'));
+app.get(['/admin/clients', '/admin-clients', '/admin-clients.html'], sendPage('admin-clients.html'));
+app.get(['/admin/subscriptions', '/admin-subscriptions', '/admin-subscriptions.html'], sendPage('admin-subscriptions.html'));
 
 // Endpoints de Health Checks
 app.get('/health', (_req, res) => {

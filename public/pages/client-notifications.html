@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Eatz</title>
+    <link rel="stylesheet" href="/style.css"> 
+</head>
+<body>
+    <header class="navbar is-solid" id="main-navbar">
+        <div class="navbar__container">
+            <a href="/home" class="navbar__brand">Eatz</a>
+            <button class="navbar__toggle" id="navbarToggle" aria-label="Abrir navegación" aria-expanded="false" aria-controls="navbarMenu">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </button>
+            <nav id="navbarMenu" class="navbar__menu" role="navigation">
+                <ul class="navbar__list">
+                    <li class="navbar__item"><a href="/restaurant-dashboard" class="navbar__link">Panel</a></li>
+                    <li class="navbar__item"><a href="/menu-management" class="navbar__link">Menú</a></li>
+                    <li class="navbar__item"><a href="/notifications" class="navbar__link">Avisos</a></li>
+                    <li class="navbar__item"><a href="/subscription" class="navbar__link">Suscripción</a></li>
+                    <li class="navbar__item"><a href="/" class="navbar__link">Cerrar sesión</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+<!-- =====================================================================
+       VISTA: client-notifications.html
+       Rol requerido: 'client' (Dueño de restaurante autenticado con JWT)
+       Estado en Entrega 2 (Sección 9 - Próximos Pasos):
+       - Módulo previsto para Entregable 3/4: avisos en tiempo real y
+         bandeja de notificaciones para alertar a los restaurantes sobre
+         nuevos pedidos directos y avisos preventivos o de vencimiento de
+         su suscripción (free_trial o planes de 1, 6 y 12 meses).
+       - Esta vista HTML deja lista la estructura de filtros por tipo de
+         aviso, estado de lectura y listado de notificaciones.
+  ====================================================================== -->
+
+  <main class="container">
+    <div id="clientNotifsAlert" class="alert" role="alert" hidden></div>
+
+    <section class="page-header">
+      <div>
+        <h2>Bandeja de Notificaciones del Restaurante</h2>
+        <p class="subtitle">
+          Revisa alertas sobre nuevos pedidos entrantes y avisos preventivos o de expiración de tu plan.
+        </p>
+      </div>
+
+      <div class="filters-bar">
+        <button type="button" id="btnMarkAllClientNotifsRead" class="btn btn-secondary btn-sm">
+          Marcar todas como leídas
+        </button>
+        <button type="button" id="btnClearAllClientNotifs" class="btn btn-outline btn-sm">
+          Limpiar bandeja
+        </button>
+      </div>
+    </section>
+
+    <!-- Filtros por categoría y estado de lectura -->
+    <section class="card filters-card">
+      <form id="clientNotifsFilterForm" class="filters-form">
+        <div class="form-group">
+          <label for="notifTypeFilter">Tipo de notificación</label>
+          <select id="notifTypeFilter" name="type">
+            <option value="">Todos los avisos</option>
+            <option value="new_order">Nuevos pedidos</option>
+            <option value="subscription_expiring">Vencimiento próximo de plan</option>
+            <option value="subscription_expired">Plan vencido / corte</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="notifReadFilter">Estado de lectura</label>
+          <select id="notifReadFilter" name="readStatus">
+            <option value="">Todas</option>
+            <option value="unread">No leídas</option>
+            <option value="read">Leídas</option>
+          </select>
+        </div>
+
+        <div class="form-group align-end">
+          <button type="submit" id="btnFilterClientNotifs" class="btn btn-primary">
+            Filtrar Avisos
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Listado de notificaciones -->
+    <section class="card">
+      <div class="panel-header">
+        <h3>Avisos Recientes</h3>
+        <span id="clientNotifsCounter" class="badge">0 avisos</span>
+      </div>
+
+      <div id="clientNotifsLoading" class="loading-state" hidden>Cargando notificaciones...</div>
+
+      <div id="clientNotifsEmpty" class="empty-state">
+        No hay notificaciones registradas para tu restaurante en este momento.
+      </div>
+
+      <ul id="clientNotifsFullList" class="notifications-list" hidden>
+        <!-- Estructura de referencia por notificación:
+        <li class="notification-item unread" data-notif-id="ID">
+          <div class="notif-header">
+            <span class="tag">new_order</span>
+            <span class="notif-date">Fecha y hora</span>
+          </div>
+          <p class="notif-message">Nuevo pedido #ID recibido por $250.00.</p>
+          <div class="notif-actions">
+            <a href="/restaurant-dashboard" class="btn btn-outline btn-sm">Ver Pedido</a>
+          </div>
+        </li>
+        -->
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Eatz &copy; 2026 — Notificaciones de Restaurante</p>
+  </footer>
+
+  <!-- Helper de API y lógica de notificaciones -->
+  <script src="/js/api.js"></script>
+</body>
+</html>

@@ -23,39 +23,34 @@
         </div>
     </header>
 
-    <main class="page-main">
-        <h1>Inicio</h1>
-        <p>Explora restaurantes y agrega tus platillos favoritos al carrito.</p>
-        <p>Esta navegación está disponible para el usuario autenticado.</p>
+    <main class="page-main home-dashboard">
+        <section class="home-welcome" aria-labelledby="homeTitle">
+            <div class="home-welcome__copy">
+                <p class="home-eyebrow">Tu espacio Eatz</p>
+                <h1 id="homeTitle">Bienvenido a Eatz</h1>
+                <p id="homeDescription">Explora restaurantes, revisa sus menús y mantén tus pedidos a la mano.</p>
+            </div>
+        </section>
+
+        <section class="home-quick-section" aria-labelledby="homeActionsTitle">
+            <div class="home-section-heading">
+                <div>
+                    <p class="home-eyebrow">Accesos rápidos</p>
+                    <h2 id="homeActionsTitle">¿Qué te gustaría hacer?</h2>
+                </div>
+            </div>
+            <div class="home-actions" id="homeActions" aria-label="Acciones disponibles"></div>
+        </section>
+
+        <section class="home-guide" aria-labelledby="homeGuideTitle">
+            <p class="home-eyebrow" id="homeGuideKicker">Una experiencia sencilla</p>
+            <h2 id="homeGuideTitle">Tu próximo pedido, paso a paso</h2>
+            <p class="home-guide__description" id="homeGuideDescription">Descubre un restaurante, elige tus platillos y consulta el avance de tu pedido desde tu cuenta.</p>
+            <div class="home-steps-grid" id="homeSteps"></div>
+        </section>
     </main>
 
     <script src="/js/api.js"></script>
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const navbarToggle = document.getElementById('navbarToggle');
-        const navbarMenu = document.getElementById('navbarMenu');
-        const mainNavbar = document.getElementById('main-navbar');
-        let lastScrollY = window.scrollY;
-
-        if (navbarToggle && navbarMenu) {
-            navbarToggle.addEventListener('click', () => {
-                const isActive = navbarMenu.classList.toggle('is-active');
-                navbarToggle.setAttribute('aria-expanded', String(isActive));
-                navbarToggle.setAttribute('aria-label', isActive ? 'Cerrar navegación' : 'Abrir navegación');
-            });
-        }
-
-        if (mainNavbar) {
-            window.addEventListener('scroll', () => {
-                const currentScrollY = window.scrollY;
-                mainNavbar.classList.toggle(
-                    'is-hidden',
-                    currentScrollY > lastScrollY && currentScrollY > mainNavbar.offsetHeight
-                );
-                lastScrollY = currentScrollY;
-            }, { passive: true });
-        }
-    });
-    </script>
+    <script src="/js/home.js"></script>
 </body>
 </html>

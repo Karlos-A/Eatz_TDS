@@ -24,28 +24,6 @@
             </nav>
         </div>
     </header>
-<!-- =====================================================================
-       VISTA: subscription.html
-       Rol requerido: 'client' (Dueño de restaurante autenticado con JWT)
-       Endpoints API:
-       - GET /api/subscriptions/me
-         -> Consulta detalles de suscripción, plan actual, fechas de vigencia
-            y días restantes.
-       - POST /api/subscriptions
-         -> Contratar o renovar plan comercial.
-            Body: { "plan": "1_month" | "6_months" | "12_months" (o plan vigente),
-                    "paymentMethod": "on_delivery" | "card" }
-       - PATCH /api/subscriptions/cancel
-         -> Cancelar renovación activa del plan.
-       Reglas de negocio (Sección 1.4, 4, 5.5 y 6.6):
-       - Al ser dado de alta por el Admin, el cliente recibe automáticamente
-         una prueba gratuita (free_trial) de 31 días (usable una sola vez:
-         409 TRIAL_ALREADY_USED si se intenta reactivar el trial).
-       - Planes comerciales disponibles: 1, 6 y 12 meses.
-       - Si la suscripción vence (endDate superada), se bloquean operaciones
-         comerciales con 403 SUBSCRIPTION_EXPIRED.
-  ====================================================================== -->
-
 
   <main class="container">
     <div id="subscriptionAlert" class="alert" role="alert" hidden></div>
@@ -145,5 +123,6 @@
 
   <!-- Helper de API y lógica de suscripciones -->
   <script src="/js/api.js"></script>
+  <script src="/js/subscription.js"></script>
 </body>
 </html>

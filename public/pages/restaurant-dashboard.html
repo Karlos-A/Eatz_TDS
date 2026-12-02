@@ -24,21 +24,6 @@
             </nav>
         </div>
     </header>
-<!-- =====================================================================
-       VISTA: restaurant-dashboard.html
-       Rol requerido: 'client' (Dueño de restaurante autenticado con JWT)
-       Endpoints API:
-       - POST /api/restaurants       -> Crear perfil comercial del restaurante
-       - PUT /api/restaurants/:id    -> Editar perfil comercial del restaurante
-       - GET /api/orders/restaurant/:restaurantId -> Consultar pedidos entrantes
-       - PATCH /api/orders/:id/status -> Cambiar estatus de pedido ({ status })
-       - Módulo previsto (Sección 9): Bandeja de notificaciones en tiempo real
-         para alertar sobre nuevos pedidos y vencimientos de suscripción.
-       Reglas de negocio:
-       - Operaciones comerciales (crear/editar restaurante, gestionar órdenes)
-         requieren suscripción vigente (403 SUBSCRIPTION_REQUIRED /
-         SUBSCRIPTION_EXPIRED) y cuenta activa (403 ACCOUNT_INACTIVE).
-  ====================================================================== -->
 
   <main class="container">
     <!-- Alertas generales o de restricción de suscripción (403 SUBSCRIPTION_EXPIRED / REQUIRED) -->
@@ -181,5 +166,6 @@
 
   <!-- Helper de API y lógica del panel -->
   <script src="/js/api.js"></script>
+  <script src="/js/restaurant-dashboard.js"></script>
 </body>
 </html>

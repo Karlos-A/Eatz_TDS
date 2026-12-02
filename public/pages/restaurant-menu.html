@@ -22,29 +22,6 @@
             </nav>
         </div>
     </header>
-  <!-- =====================================================================
-       VISTA: restaurant-menu.html
-       Rol requerido: 'user' (Comensal autenticado con JWT)
-       Parámetro URL esperado: ?id=<restaurantId>
-       Endpoints API:
-       1. GET /api/restaurants/:id
-          -> Obtiene datos del restaurante (nombre, dirección, categoría, teléfono).
-       2. GET /api/menu-items/restaurant/:restaurantId
-          -> Lista los platillos disponibles (available: true/false).
-       3. POST /api/orders
-          -> Request Body:
-             {
-               "restaurantId": string,
-               "items": [{ "menuItemId": string, "quantity": number }],
-               "deliveryAddress": string,
-               "paymentMethod": "on_delivery" | "card"
-             }
-          -> Reglas de negocio (Sección 5.3, 5.6 y 6.4):
-             * El backend calcula el total real en centavos usando los precios
-               de la base de datos (no confiar solo en el subtotal visual).
-             * Si la suscripción del dueño está vencida, la API responde
-               403 SUBSCRIPTION_EXPIRED.
-  ====================================================================== -->
 
   <main class="container">
     <!-- Contenedor para errores críticos (404 restaurante no existe, 403 SUBSCRIPTION_EXPIRED) -->
@@ -163,5 +140,6 @@
 
   <!-- Helper de API y lógica de carrito/orden -->
   <script src="/js/api.js"></script>
+  <script src="/js/restaurant-menu.js"></script>
 </body>
 </html>

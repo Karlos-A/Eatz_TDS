@@ -24,20 +24,6 @@
             </nav>
         </div>
     </header>
-<!-- =====================================================================
-       VISTA: menu-management.html
-       Rol requerido: 'client' (Dueño de restaurante autenticado con JWT)
-       Endpoints API (Sección 6.3):
-       - GET /api/menu-items/restaurant/:restaurantId -> Listar platillos
-       - POST /api/menu-items -> Crear platillo
-         Body: { restaurantId, name, description, price, category, available }
-       - PUT /api/menu-items/:id -> Editar platillo (ej. price, available, etc.)
-       - DELETE /api/menu-items/:id -> Eliminar platillo
-       Reglas de negocio:
-       - Se valida propiedad del restaurante (ownerId) y suscripción vigente.
-       - Los cálculos monetarios se manejan de forma segura (aritmética en
-         centavos en capa de servicios antes de persistir en MongoDB).
-  ====================================================================== -->
 
 
   <main class="container">
@@ -155,5 +141,6 @@
 
   <!-- Helper de API y lógica de gestión de platillos -->
   <script src="/js/api.js"></script>
+  <script src="/js/menu-management.js"></script>
 </body>
 </html>

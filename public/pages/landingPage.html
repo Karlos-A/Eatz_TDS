@@ -23,36 +23,62 @@
     </header>
 
     <section class="hero-section landing-hero">
-        <h1>Tu comida, tu elección</h1>
+        <div class="landing-hero__content">
+            <p class="landing-hero__kicker">Sabores locales, a tu manera</p>
+            <h1>Tu comida, tu elección</h1>
+            <p class="landing-hero__description">Descubre restaurantes, explora sus menús y encuentra algo que se te antoje. Todo empieza en Eatz.</p>
+            <div class="landing-hero__actions">
+                <a class="btn btn-primary" href="/restaurants">Explorar restaurantes</a>
+                <a class="landing-hero__secondary-link" href="/login">Iniciar sesión <span aria-hidden="true">&rarr;</span></a>
+            </div>
+        </div>
     </section>
 
-    <main class="content-section">
-        <h2>Descubre Eatz</h2>
-        <p>Explora restaurantes y consulta sus menús. Para agregar platillos al carrito, crear pedidos o administrar un restaurante debes iniciar sesión.</p>
+    <main class="content-section landing-content">
+        <section class="landing-menu-overview" aria-labelledby="landing-menu-title">
+            <div>
+                <p class="landing-eyebrow">Descubre Eatz</p>
+                <h2 id="landing-menu-title">¿Qué hay en el menú?</h2>
+                <p>Conoce restaurantes locales, revisa lo que preparan y elige tus platillos favoritos antes de hacer tu pedido.</p>
+            </div>
+            <a class="btn btn-primary" href="/restaurants">Ver restaurantes</a>
+        </section>
+
+        <section class="landing-feature-grid" aria-label="Cómo disfrutar Eatz">
+            <article class="landing-feature-card">
+                <img class="landing-feature-card__image" src="/images/Dinner%20Party%20Food%20Item%2C%20Dinner%20Food%20Background%2C%20Dinner%20Food%2C%20Fastfood%20Background%20Image%20And%20Wallpaper%20for%20Free%20Download.jpeg" alt="" loading="lazy" />
+                <span class="landing-feature-card__number">01 / EXPLORA</span>
+                <h3>Encuentra tu próximo antojo</h3>
+                <p>Busca restaurantes disponibles y descubre distintas propuestas locales.</p>
+            </article>
+            <article class="landing-feature-card">
+                <img class="landing-feature-card__image" src="/images/Food%20Courd_%20Cooking.%20Dishes%20from%20different%20countries.%20Tasty%20and%20beautiful.%20Appetizing%20pictures_" alt="" loading="lazy" />
+                <span class="landing-feature-card__number">02 / ELIGE</span>
+                <h3>Mira cada menú a tu ritmo</h3>
+                <p>Consulta los platillos, revisa sus detalles y arma una selección para tu pedido.</p>
+            </article>
+            <article class="landing-feature-card">
+                <img class="landing-feature-card__image" src="/images/Dinner%20Party%20Food%20Item%2C%20Dinner%20Food%20Background%2C%20Dinner%20Food%2C%20Fastfood%20Background%20Image%20And%20Wallpaper%20for%20Free%20Download.jpeg" alt="" loading="lazy" />
+                <span class="landing-feature-card__number">03 / DISFRUTA</span>
+                <h3>Ten tus pedidos a la mano</h3>
+                <p>Inicia sesión para realizar pedidos y consultar su estado desde tu cuenta.</p>
+            </article>
+        </section>
+
+        <section class="landing-restaurant-callout">
+            <div>
+                <p class="landing-eyebrow">¿Tienes un restaurante?</p>
+                <h2>Tu cocina también tiene un lugar en Eatz.</h2>
+                <p>Administra tu menú y da seguimiento a los pedidos desde las herramientas de tu cuenta de restaurante.</p>
+            </div>
+            <a class="btn btn-secondary" href="/login">Acceder a mi cuenta</a>
+        </section>
     </main>
 
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const navbarToggle = document.getElementById('navbarToggle');
-        const navbarMenu = document.getElementById('navbarMenu');
-        const mainNavbar = document.getElementById('main-navbar');
+    <footer class="footer">
+        <p>Eatz &copy; 2026 — Sabores locales, a tu manera.</p>
+    </footer>
 
-        if (navbarToggle && navbarMenu) {
-            navbarToggle.addEventListener('click', () => {
-                const isActive = navbarMenu.classList.toggle('is-active');
-                navbarToggle.setAttribute('aria-expanded', String(isActive));
-                navbarToggle.setAttribute('aria-label', isActive ? 'Cerrar navegación' : 'Abrir navegación');
-            });
-        }
-
-        if (mainNavbar) {
-            const updateNavbar = () => {
-                mainNavbar.classList.toggle('is-scrolled', window.scrollY > 10);
-            };
-            window.addEventListener('scroll', updateNavbar, { passive: true });
-            updateNavbar();
-        }
-    });
-    </script>
+    <script src="/js/api.js"></script>
 </body>
 </html>

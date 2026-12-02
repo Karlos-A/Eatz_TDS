@@ -7,18 +7,6 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <!-- =====================================================================
-       VISTA: my-orders.html
-       Rol requerido: 'user' (Comensal autenticado con JWT)
-       Endpoints API:
-       1. GET /api/orders/my-orders
-          -> Devuelve el arreglo de pedidos históricos y activos del comensal
-             con sus ítems, total calculado, método de pago y estado actual
-             (ej. pending, preparing, ready, delivered, cancelled).
-       2. Módulo previsto (Sección 9 - Sistema de Notificaciones):
-          -> Bandeja de avisos en tiempo real (Socket.IO / polling) para alertar
-             al comensal sobre los cambios de estado de su orden.
-  ====================================================================== -->
 
     <header class="navbar is-solid" id="main-navbar">
         <div class="navbar__container">
@@ -118,5 +106,6 @@
 
   <!-- Helper de API y lógica de órdenes/notificaciones -->
   <script src="/js/api.js"></script>
+  <script src="/js/my-orders.js"></script>
 </body>
 </html>

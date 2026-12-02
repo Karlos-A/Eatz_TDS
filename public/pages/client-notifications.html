@@ -24,17 +24,6 @@
             </nav>
         </div>
     </header>
-<!-- =====================================================================
-       VISTA: client-notifications.html
-       Rol requerido: 'client' (Dueño de restaurante autenticado con JWT)
-       Estado en Entrega 2 (Sección 9 - Próximos Pasos):
-       - Módulo previsto para Entregable 3/4: avisos en tiempo real y
-         bandeja de notificaciones para alertar a los restaurantes sobre
-         nuevos pedidos directos y avisos preventivos o de vencimiento de
-         su suscripción (free_trial o planes de 1, 6 y 12 meses).
-       - Esta vista HTML deja lista la estructura de filtros por tipo de
-         aviso, estado de lectura y listado de notificaciones.
-  ====================================================================== -->
 
   <main class="container">
     <div id="clientNotifsAlert" class="alert" role="alert" hidden></div>
@@ -123,5 +112,6 @@
 
   <!-- Helper de API y lógica de notificaciones -->
   <script src="/js/api.js"></script>
+  <script src="/js/notifications.js"></script>
 </body>
 </html>

@@ -22,23 +22,7 @@
             </nav>
         </div>
     </header>
-<!-- =====================================================================
-       VISTA: admin-clients.html
-       Rol requerido: 'admin' (Administrador autenticado con JWT)
-       Endpoints API (Sección 6.5):
-       - POST /api/admin/clients
-         -> Dar de alta un cliente (dueño de restaurante) y generar
-            automáticamente su suscripción inicial en modalidad free_trial
-            por 31 días.
-            Body: { "name": string, "email": string, "password": string }
-       - GET /api/admin/clients
-         -> Listar clientes y su estado en la plataforma.
-            Query opcional: { page, limit, status }
-       - PATCH /api/admin/clients/:id/status
-         -> Activar o suspender acceso de un cliente.
-            Body: { "isActive": boolean }
-  ====================================================================== -->
-
+    
   <main class="container">
     <div id="adminClientsAlert" class="alert" role="alert" hidden></div>
 
@@ -141,5 +125,6 @@
 
   <!-- Helper de API y lógica de administración -->
   <script src="/js/api.js"></script>
+  <script src="/js/admin-clients.js"></script>
 </body>
 </html>

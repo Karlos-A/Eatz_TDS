@@ -6,6 +6,7 @@ import { Restaurant } from '../models/restaurant.model.js';
 import { AppError } from '../utils/app-error.js';
 import {
   assertAllowedFields,
+  optionalBoolean,
   optionalText,
   parsePagination,
   readBody,
@@ -27,11 +28,12 @@ export class MenuItemService {
   static async create(ownerId: string, data: unknown) {
     await SubscriptionService.assertActiveSubscription(ownerId);
     const body = readBody(data);
-    assertAllowedFields(body, ['restaurantId', 'name', 'description', 'price', 'category']);
+    assertAllowedFields(body, ['restaurantId', 'name', 'description', 'price', 'category', 'available']);
     if (typeof body.restaurantId !== 'string') {
       throw new AppError(400, 'VALIDATION_ERROR', 'Restaurant id is required');
     }
     requireObjectId(body.restaurantId);
+    const available = optionalBoolean(body.available, 'Available');
     const restaurant = await Restaurant.findOne({ _id: body.restaurantId, ownerId, isActive: true });
     if (!restaurant) {
       throw new AppError(403, 'FORBIDDEN', 'You do not own this restaurant or it does not exist');
@@ -42,7 +44,8 @@ export class MenuItemService {
       name: requireText(body.name, 'Name', 120),
       description: optionalText(body.description, 'Description'),
       price: requirePrice(body.price),
-      category: optionalText(body.category, 'Category', 80)
+      category: optionalText(body.category, 'Category', 80),
+      available
     });
     return menuItem;
   }
@@ -90,12 +93,8 @@ export class MenuItemService {
     if (body.description !== undefined) update.description = optionalText(body.description, 'Description');
     if (body.price !== undefined) update.price = requirePrice(body.price);
     if (body.category !== undefined) update.category = optionalText(body.category, 'Category', 80);
-    if (body.available !== undefined) {
-      if (typeof body.available !== 'boolean') {
-        throw new AppError(400, 'VALIDATION_ERROR', 'Available must be a boolean');
-      }
-      update.available = body.available;
-    }
+    const available = optionalBoolean(body.available, 'Available');
+    if (available !== undefined) update.available = available;
 
     return await MenuItem.findByIdAndUpdate(id, { $set: update }, { new: true, runValidators: true });
   }

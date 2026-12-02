@@ -7,13 +7,7 @@
   
   	<link rel="stylesheet" href="/style.css">
     <style>
-        /* login-page-04 - Colorlib
- * Every style this snippet uses, and nothing else. No framework, no build step.
- */
 
-/* Keeps a host page's framework base styles (Bootstrap's reboot) off this
-   snippet: every element starts from the browser default, then this sheet
-   styles it. On its own page it changes nothing. */
 :where(html) :is(div,span,p,a,h1,h2,h3,h4,h5,h6,label,input,select,option,optgroup,textarea,button,form,fieldset,legend,ul,ol,li,dl,dt,dd,figure,figcaption,section,article,header,footer,nav,main,aside,strong,b,em,i,small,sub,sup,blockquote,pre,code,picture,progress,output,summary,details,address,abbr,mark) {
   all: revert;
 }
@@ -25,10 +19,7 @@
 :where(html) input::-webkit-datetime-edit-year-field {
   all: revert;
 }
-/* Chrome maps the hidden attribute to display:none below author styles, so the
-   revert above would show every hidden element. Put it back at the weight of
-   one class: the snippet's own class rules can still override it, as they
-   could the browser default. */
+
 :where(html) [hidden]:where(:not([hidden="until-found" i])) {
   display: none;
 }
@@ -591,6 +582,109 @@ button.cl-login04__link {
     animation: none !important;
   }
 }
+
+.cl-login04 {
+  --cl-login04-ink: var(--eatz-white);
+  --cl-login04-soft: #f5f4ec;
+  --cl-login04-glass: rgba(255, 254, 250, 0.94);
+  --cl-login04-edge: rgba(252, 216, 99, 0.78);
+  --cl-login04-field: #fffefa;
+  --cl-login04-solid: #333a05;
+  --cl-login04-error: #9d3528;
+  background-image:
+    linear-gradient(90deg, rgba(51, 58, 5, 0.84), rgba(51, 58, 5, 0.25)),
+    url("/images/Dinner%20Party%20Food%20Item%2C%20Dinner%20Food%20Background%2C%20Dinner%20Food%2C%20Fastfood%20Background%20Image%20And%20Wallpaper%20for%20Free%20Download.jpeg");
+}
+
+.cl-login04::after {
+  background: linear-gradient(100deg, rgba(51, 58, 5, 0.22), rgba(51, 58, 5, 0.04) 60%, rgba(51, 58, 5, 0.16));
+}
+
+.cl-login04__brand {
+  font-family: "Howard Serif", "Brush Script MT", Georgia, serif;
+  font-size: 2rem;
+  font-style: italic;
+}
+
+.cl-login04__headline {
+  font-family: "Ts Damas Sans", "Arial Narrow", "Roboto Condensed", sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 0.92;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+.cl-login04__glass {
+  border-radius: 5px;
+  box-shadow: 0 24px 60px rgba(20, 22, 5, 0.26);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.cl-login04__title {
+  color: var(--eatz-olive-dark);
+  font-family: "Ts Damas Sans", "Arial Narrow", "Roboto Condensed", sans-serif;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.cl-login04__sub,
+.cl-login04__foot {
+  color: #555943;
+}
+
+.cl-login04__label {
+  color: var(--eatz-olive-dark);
+  font-family: "Ts Damas Sans", "Arial Narrow", "Roboto Condensed", sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.cl-login04__input {
+  border-color: #d3d4c6;
+  border-radius: 3px;
+  background: #fffefa;
+  color: #22231f;
+}
+
+.cl-login04__input::placeholder {
+  color: #858779;
+}
+
+.cl-login04__input:focus {
+  border-color: #527c23;
+  background: #fffefa;
+  box-shadow: 0 0 0 4px rgba(82, 124, 35, 0.14);
+}
+
+.cl-login04__submit {
+  border-radius: 3px;
+  background: #527c23;
+  color: #ffffff;
+  font-family: "Ts Damas Sans", "Arial Narrow", "Roboto Condensed", sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+
+.cl-login04__submit:hover {
+  background: #333a05;
+  box-shadow: none;
+}
+
+.cl-login04__link,
+.cl-login04__ghost {
+  color: #333a05;
+}
+
+.cl-login04__error {
+  background: #fae3d3;
+  color: #852d20;
+}
     </style>
 </head>
 <body>
@@ -685,214 +779,7 @@ button.cl-login04__link {
       <div class="cl-login04__live" role="status" aria-live="polite" data-live></div>
     </section>
   </main>
-	<script>
-        /*!
- * login-page-04 - Colorlib. No jQuery, no framework.
- * Behaviours: own-script
- */
-/* The page's own script, unchanged: it never needed jQuery. */
-(() => {
-  'use strict';
 
-  const root = document.querySelector('.cl-login04');
-  if (!root) return;
-
-  const live = root.querySelector('[data-live]');
-  const title = root.querySelector('#cl-login04-title');
-  const subtitle = root.querySelector('[data-auth-subtitle]');
-  const toggle = root.querySelector('[data-auth-toggle]');
-  const footText = root.querySelector('[data-auth-foot-text]');
-  const loginForm = root.querySelector('#login-form');
-  const registerForm = root.querySelector('#register-form');
-  const mainView = root.querySelector('[data-view]');
-  const successView = root.querySelector('[data-success]');
-  const doneTitle = root.querySelector('[data-done-title]');
-  const doneText = root.querySelector('[data-done-text]');
-  const continueButton = root.querySelector('[data-reset]');
-  let mode = 'login';
-  let pendingRedirect = '/restaurants';
-  let successTimer;
-
-  const getStoredToken = () =>
-    localStorage.getItem('eatz_token') || sessionStorage.getItem('eatz_token');
-
-  const redirectForRole = (role) => {
-    if (role === 'admin') return '/admin/clients';
-    if (role === 'client') return '/restaurant-dashboard';
-    return '/restaurants';
-  };
-
-  const rememberedEmail = localStorage.getItem('eatz_remembered_email');
-  if (rememberedEmail) {
-    loginForm.elements.email.value = rememberedEmail;
-    loginForm.elements.remember.checked = true;
-  }
-
-  const storedToken = getStoredToken();
-  if (storedToken) {
-    fetch('/api/auth/me', {
-      headers: { Authorization: `Bearer ${storedToken}` }
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('expired');
-        const result = await response.json();
-        window.location.href = redirectForRole(result.data?.role);
-      })
-      .catch(() => {
-        localStorage.removeItem('eatz_token');
-        localStorage.removeItem('eatz_user');
-        sessionStorage.removeItem('eatz_token');
-        sessionStorage.removeItem('eatz_user');
-      });
-  }
-
-  root.querySelectorAll('[data-pw-toggle]').forEach((button) => {
-    const input = document.getElementById(button.getAttribute('aria-controls'));
-    button.addEventListener('click', () => {
-      const show = input.type === 'password';
-      input.type = show ? 'text' : 'password';
-      button.setAttribute('aria-pressed', String(show));
-      button.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
-    });
-  });
-
-  const setMode = (nextMode) => {
-    mode = nextMode;
-    const isRegister = mode === 'register';
-    loginForm.hidden = isRegister;
-    registerForm.hidden = !isRegister;
-    title.textContent = isRegister ? 'Crear cuenta' : 'Iniciar sesión';
-    subtitle.textContent = isRegister ? 'Únete a Eatz.' : 'Qué bueno verte nuevamente.';
-    footText.textContent = isRegister ? '¿Ya tienes cuenta?' : '¿Aún no tienes cuenta?';
-    toggle.textContent = isRegister ? 'Iniciar sesión' : 'Crear cuenta';
-    live.textContent = '';
-    (isRegister ? registerForm.elements.name : loginForm.elements.email).focus();
-  };
-
-  toggle.addEventListener('click', () => {
-    setMode(mode === 'login' ? 'register' : 'login');
-  });
-
-  root.querySelectorAll('[data-form]').forEach((form) => {
-    const fields = Array.from(form.querySelectorAll('[data-field]'));
-
-    const messageFor = (input) => {
-      const value = input.value.trim();
-      if (input.required && !value) return input.dataset.msg || 'Este campo es obligatorio.';
-      if (input.validity.typeMismatch) return 'Ese correo electrónico no parece válido.';
-      if (input.minLength > 0 && input.value.length < input.minLength) {
-        return `Debe tener al menos ${input.minLength} caracteres.`;
-      }
-      return '';
-    };
-
-    const check = (field) => {
-      const input = field.querySelector('input');
-      const message = messageFor(input);
-      field.querySelector('[data-error]').textContent = message;
-      field.classList.toggle('is-error', !!message);
-      if (message) input.setAttribute('aria-invalid', 'true');
-      else input.removeAttribute('aria-invalid');
-      return !message;
-    };
-
-    fields.forEach((field) => {
-      field.addEventListener('focusout', (event) => {
-        if (field.contains(event.relatedTarget) || !field.querySelector('input').value) return;
-        field.dataset.touched = '1';
-        check(field);
-      });
-      field.addEventListener('input', () => {
-        if (field.dataset.touched) check(field);
-      });
-    });
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      fields.forEach((field) => { field.dataset.touched = '1'; });
-      const invalidFields = fields.filter((field) => !check(field));
-      if (invalidFields.length) {
-        live.textContent = 'Revisa los campos marcados.';
-        invalidFields[0].querySelector('input').focus();
-        return;
-      }
-
-      const isRegister = form.dataset.form === 'register';
-      const payload = {
-        email: form.elements.email.value.trim().toLowerCase(),
-        password: form.elements.password.value
-      };
-      if (isRegister) payload.name = form.elements.name.value.trim();
-
-      const submitButton = form.querySelector('[type="submit"]');
-      const submitLabel = submitButton.querySelector('[data-submit-label]');
-      submitButton.disabled = true;
-      submitButton.classList.add('is-loading');
-      submitLabel.textContent = isRegister ? 'Creando cuenta...' : 'Iniciando sesión...';
-      live.textContent = '';
-
-      try {
-        const response = await fetch(`/api/auth/${isRegister ? 'register' : 'login'}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const result = await response.json().catch(() => null);
-        if (!response.ok) {
-          const code = result?.error?.code;
-          const messages = {
-            INVALID_CREDENTIALS: 'Correo o contraseña incorrectos.',
-            ACCOUNT_INACTIVE: 'Esta cuenta está suspendida.',
-            EMAIL_ALREADY_EXISTS: 'Ese correo ya tiene una cuenta en Eatz.',
-            VALIDATION_ERROR: 'Revisa los datos ingresados.',
-            DUPLICATE_ENTRY: 'Ese correo ya está registrado.'
-          };
-          throw new Error(messages[code] || result?.error?.message || result?.message || 'No fue posible continuar.');
-        }
-
-        const user = result.data.user;
-        const remember = isRegister ? true : loginForm.elements.remember.checked;
-        const storage = remember ? localStorage : sessionStorage;
-
-        localStorage.removeItem('eatz_token');
-        localStorage.removeItem('eatz_user');
-        sessionStorage.removeItem('eatz_token');
-        sessionStorage.removeItem('eatz_user');
-        storage.setItem('eatz_token', result.data.token);
-        storage.setItem('eatz_user', JSON.stringify(user));
-
-        if (!isRegister && remember) {
-          localStorage.setItem('eatz_remembered_email', payload.email);
-        } else if (!isRegister) {
-          localStorage.removeItem('eatz_remembered_email');
-        }
-
-        pendingRedirect = redirectForRole(user.role);
-        mainView.hidden = true;
-        successView.hidden = false;
-        doneTitle.textContent = isRegister ? 'Cuenta creada' : `Hola, ${user.name}`;
-        doneText.textContent = isRegister
-          ? 'Tu cuenta está lista. Te llevaremos a descubrir restaurantes.'
-          : 'Acceso confirmado. Preparando tu espacio en Eatz.';
-        successView.focus();
-
-        successTimer = window.setTimeout(() => {
-          window.location.href = pendingRedirect;
-        }, 900);
-      } catch (error) {
-        live.textContent = error instanceof Error ? error.message : 'Ocurrió un error.';
-        submitButton.disabled = false;
-        submitButton.classList.remove('is-loading');
-        submitLabel.textContent = isRegister ? 'Crear cuenta' : 'Iniciar sesión';
-      }
-    });
-  });
-
-  continueButton.addEventListener('click', () => {
-    if (successTimer) window.clearTimeout(successTimer);
-    window.location.href = pendingRedirect;
-  });
-})();
-    </script>
+	<script src="/js/auth.js"></script>
 </body>
 </html>

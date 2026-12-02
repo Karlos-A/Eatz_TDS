@@ -39,6 +39,14 @@ export function optionalText(value: unknown, field: string, maxLength = 1000): s
   return value.trim();
 }
 
+export function optionalBoolean(value: unknown, field: string): boolean | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'boolean') {
+    throw new AppError(400, 'VALIDATION_ERROR', `${field} must be a boolean`);
+  }
+  return value;
+}
+
 export interface Pagination {
   page: number;
   limit: number;

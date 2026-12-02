@@ -22,22 +22,6 @@
             </nav>
         </div>
     </header>
-<!-- =====================================================================
-       VISTA: admin-subscriptions.html
-       Rol requerido: 'admin' (Administrador autenticado con JWT)
-       Endpoints API (Sección 6.6):
-       - GET /api/subscriptions
-         -> Auditar las suscripciones registradas.
-            Query opcional: { status, plan, page, limit }
-       - POST /api/subscriptions/verify-expirations
-         -> Ejecutar corte manual de planes vencidos (barrido de fechas de
-            corte que en Entregable 3 se automatizará mediante CronJobs).
-       Responses:
-       - GET /api/subscriptions -> 200 + Arreglo de suscripciones
-       - POST /api/subscriptions/verify-expirations -> 200 + Reporte de
-         actualizaciones
-  ====================================================================== -->
-
 
   <main class="container">
     <div id="adminSubsAlert" class="alert" role="alert" hidden></div>
@@ -142,5 +126,6 @@
 
   <!-- Helper de API y lógica de auditoría -->
   <script src="/js/api.js"></script>
+  <script src="/js/admin-subscriptions.js"></script>
 </body>
 </html>

@@ -22,18 +22,6 @@
             </nav>
         </div>
     </header>
-<!-- =====================================================================
-       VISTA: restaurants.html
-       Rol requerido: 'user' (Comensal autenticado con JWT)
-       Endpoint principal: GET /api/restaurants
-       Reglas de negocio:
-       - Muestra el catálogo general de restaurantes activos y con suscripción
-         vigente (free_trial o plan activo).
-       - Cada tarjeta enlaza a restaurant-menu.html?id=<restaurantId> para ver
-         su menú y realizar un pedido directo.
-       - Incluye barra de búsqueda/filtro en cliente por nombre o categoría.
-  ====================================================================== -->
-
 
   <main class="container">
     <section class="page-header">
@@ -99,5 +87,6 @@
 
   <!-- Helper de API y lógica de vista -->
   <script src="/js/api.js"></script>
+  <script src="/js/restaurants.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { AppError } from './app-error.js';
-import { assertAllowedFields, escapeRegex, parsePagination, requireObjectId } from './request-validation.js';
+import { assertAllowedFields, escapeRegex, optionalBoolean, parsePagination, requireObjectId } from './request-validation.js';
 
 // Verifica límites de paginación que protegen los endpoints de consultas sin límite.
 test('parsePagination aplica valores por defecto y rechaza límites inválidos', () => {
@@ -16,6 +16,13 @@ test('request validation rejects malformed identifiers and unexpected fields', (
   assert.doesNotThrow(() => requireObjectId('507f1f77bcf86cd799439011'));
   assert.throws(() => requireObjectId('not-an-object-id'), AppError);
   assert.throws(() => assertAllowedFields({ ownerId: 'other-user' }, ['name']), AppError);
+});
+
+test('optionalBoolean accepts availability flags and rejects non-boolean values', () => {
+  assert.equal(optionalBoolean(true, 'Available'), true);
+  assert.equal(optionalBoolean(false, 'Available'), false);
+  assert.equal(optionalBoolean(undefined, 'Available'), undefined);
+  assert.throws(() => optionalBoolean('false', 'Available'), AppError);
 });
 
 // Asegura que términos de búsqueda con metacaracteres se interpreten literalmente.

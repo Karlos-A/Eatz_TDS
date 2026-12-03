@@ -1,0 +1,53 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm test
+      - name: Build TypeScript
+        run: npm run build
+
+  deploy:
+    name: Request Render deployment
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request deployment from Render
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          node --input-type=module -e '
+            const hook = process.env.RENDER_DEPLOY_HOOK;
+            if (!hook) {
+              console.error("Missing GitHub secret RENDER_DEPLOY_HOOK");
+              process.exit(1);
+            }
+            const response = await fetch(hook, { method: "POST" });
+            if (!response.ok) {
+              console.error(`Render rejected the deployment request (HTTP ${response.status})`);
+              process.exit(1);
+            }
+            console.log("Render accepted the deployment request.");
+          '

@@ -13,6 +13,7 @@ import { subscriptionRouter } from './routes/subscription.routes.js';
 
 // Importación de Middlewares de Error
 import { errorHandler, notFound } from './middlewares/error.middleware.js';
+import { isDatabaseReady } from './config/database.js';
 
 export const app = express();
 const publicDirectory = path.resolve(process.cwd(), 'public');
@@ -75,7 +76,14 @@ app.get(['/admin/subscriptions', '/admin-subscriptions', '/admin-subscriptions.h
 
 // Endpoints de Health Checks
 app.get('/health', (_req, res) => {
-  res.status(200).json({ status: 'ok', message: 'Eatz API is running perfectly' });
+  const databaseReady = isDatabaseReady();
+  res.status(databaseReady ? 200 : 503).json({
+    status: databaseReady ? 'ok' : 'error',
+    message: databaseReady
+      ? 'Eatz API is running perfectly'
+      : 'Eatz API is unavailable because MongoDB is disconnected',
+    database: databaseReady ? 'connected' : 'disconnected'
+  });
 });
 
 // Registro de Rutas

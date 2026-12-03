@@ -15,7 +15,7 @@ Esta primera iteración establece la infraestructura fundacional del sistema uti
 
 ## Requisitos Previos
 
-- Node.js (v18 o superior)
+- Node.js (v22)
 - Docker y Docker Compose
 - Insomnia, Postman o cualquier cliente HTTP para realizar pruebas.
 
@@ -54,6 +54,33 @@ La aplicación estará disponible y escuchando peticiones en `http://localhost:3
 - `npm run dev`: Levanta el servidor en modo desarrollo utilizando `tsx watch`.
 - `npm run build`: Compila el proyecto de TypeScript a JavaScript estándar en la carpeta `/dist`.
 - `npm start`: Inicia la aplicación desde el código compilado para ambientes de producción.
+- `npm test`: Ejecuta las pruebas automatizadas.
+
+## Despliegue en Render y MongoDB Atlas
+
+El servicio web ejecuta el backend y entrega la interfaz desde el mismo origen. MongoDB Atlas conserva los usuarios, restaurantes, menús, pedidos y suscripciones; no se deben insertar datos de TV Hub en este proyecto porque su modelo de dominio es Eatz.
+
+### Configuración inicial
+
+1. Crea un cluster de MongoDB Atlas, un usuario de base de datos con permisos `readWrite` únicamente sobre `eatz_db` y una regla de acceso de red adecuada para Render. Copia la URI de conexión de Atlas sin publicarla.
+2. Crea el servicio Web de Render a partir de este repositorio usando el Blueprint `render.yaml`. El archivo define Node.js 22, `npm ci && npm run build`, `npm start`, `/health` y desactiva el auto-deploy para que los pushes no omitan CI.
+3. En las variables secretas del servicio Render, completa `MONGO_URI`, `JWT_SECRET`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Usa valores distintos y robustos; `ADMIN_EMAIL` y `ADMIN_PASSWORD` crean el administrador inicial. Render proporciona `PORT`.
+4. En GitHub, agrega el secreto `RENDER_DEPLOY_HOOK` con el Deploy Hook del servicio Render. No lo guardes en el repositorio ni en capturas.
+5. En GitHub Actions, el workflow `.github/workflows/ci-cd.yml` instala dependencias, ejecuta `npm test` y `npm run build` en pushes y pull requests a `main`. Solo un push a `main` que complete CI correctamente llega al job que solicita el despliegue de Render.
+
+El endpoint `GET /health` devuelve `200` solo cuando el proceso está conectado a MongoDB y `503` si la base no está lista. Render lo utiliza como health check.
+
+### Carga y validación de datos de Eatz
+
+No hay un catálogo de canales en Eatz. La información equivalente que la aplicación muestra son los restaurantes y sus platillos, servidos desde Atlas por `GET /api/restaurants` y `GET /api/menu-items/restaurant/:id`.
+
+El administrador inicial se crea al arrancar el servicio cuando existen `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Inicia sesión en `POST /api/auth/login` y utiliza el token devuelto para crear un cliente en `POST /api/admin/clients`; el flujo de esa operación también crea su prueba gratuita de suscripción. Con la cuenta cliente, crea un restaurante mediante `POST /api/restaurants` y agrega platillos mediante `POST /api/menu-items`. No insertes contraseñas ni tokens en el repositorio. El catálogo público requiere que el restaurante esté activo y que su suscripción esté vigente.
+
+Para comprobar persistencia, consulta esos endpoints después de insertar la información y vuelve a consultarlos tras un nuevo despliegue o reinicio del servicio. Confirma además los documentos de `restaurants`, `menuitems` (o la colección definida por Mongoose) y las demás colecciones en la base `eatz_db` desde Atlas. La respuesta de `/health` confirma conectividad, no la existencia de datos; ambas verificaciones son necesarias.
+
+### Evidencias de la ejecución
+
+Para documentar la entrega, relaciona el hash del commit con el workflow de GitHub Actions y el evento de despliegue de Render. Incluye capturas legibles de la corrida de pruebas/build, del job de despliegue, de los datos consultados en Atlas, de `/health` y de los restaurantes/menús visibles desde la URL pública. Redacta o excluye URIs, credenciales, secretos y Deploy Hooks.
 
 ## Arquitectura
 

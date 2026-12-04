@@ -59,3 +59,13 @@ export const deleteRestaurant: RequestHandler = async (request, response) => {
   await RestaurantService.delete(id, request.auth.userId);
   response.status(200).json({ status: 'success', message: 'Restaurant deactivated successfully' });
 };
+
+export const uploadRestaurantImage: RequestHandler = async (request, response) => {
+  if (!request.auth) throw new AppError(401, 'UNAUTHORIZED', 'Auth required');
+  const restaurant = await RestaurantService.updateImage(
+    request.params.id as string,
+    request.auth.userId,
+    request.file
+  );
+  response.status(200).json({ status: 'success', data: restaurant });
+};

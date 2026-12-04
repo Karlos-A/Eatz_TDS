@@ -44,3 +44,13 @@ export const deleteMenuItem: RequestHandler = async (request, response) => {
   await MenuItemService.delete(id, request.auth.userId);
   response.status(200).json({ status: 'success', message: 'Menu item deleted successfully' });
 };
+
+export const uploadMenuItemImage: RequestHandler = async (request, response) => {
+  if (!request.auth) throw new AppError(401, 'UNAUTHORIZED', 'Auth required');
+  const menuItem = await MenuItemService.updateImage(
+    request.params.id as string,
+    request.auth.userId,
+    request.file
+  );
+  response.status(200).json({ status: 'success', data: menuItem });
+};

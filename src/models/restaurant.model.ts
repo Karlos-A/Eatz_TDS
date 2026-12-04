@@ -10,6 +10,8 @@ export interface IRestaurant extends Document {
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
+  imageUrl?: string;
+  imagePublicId?: string;
 }
 
 const restaurantSchema = new Schema<IRestaurant>(
@@ -20,7 +22,9 @@ const restaurantSchema = new Schema<IRestaurant>(
     category: { type: String, required: true, trim: true },
     address: { type: String, required: true, trim: true },
     phone: { type: String, required: true, trim: true },
-    isActive: { type: Boolean, required: true, default: true }
+    isActive: { type: Boolean, required: true, default: true },
+    imageUrl: { type: String, trim: true },
+    imagePublicId: { type: String, trim: true }
   },
   { timestamps: true }
 );

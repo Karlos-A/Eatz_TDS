@@ -24,11 +24,14 @@
   const badge = (status) =>
     `<span class="status-badge status-${esc(status)}">${esc(status || '—')}</span>`;
   const hide = (element, hidden) => { if (element) element.hidden = hidden; };
+  const defaultImage = '/images/Dinner%20Party%20Food%20Item%2C%20Dinner%20Food%20Background%2C%20Dinner%20Food%2C%20Fastfood%20Background%20Image%20And%20Wallpaper%20for%20Free%20Download.jpeg';
 
   async function api(path, options = {}) {
     const headers = new Headers(options.headers || {});
     headers.set('Accept', 'application/json');
-    if (options.body) headers.set('Content-Type', 'application/json');
+    if (options.body && !(options.body instanceof FormData)) {
+      headers.set('Content-Type', 'application/json');
+    }
     if (token) headers.set('Authorization', `Bearer ${token}`);
 
     const response = await fetch(path, { ...options, headers });
@@ -111,7 +114,8 @@
     badge,
     hide,
     setAlert,
-    clearAlert
+    clearAlert,
+    defaultImage
   };
 
   document.addEventListener('DOMContentLoaded', () => {

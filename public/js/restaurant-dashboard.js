@@ -49,6 +49,13 @@
         e.$('restPhone').value = restaurant.phone || '';
         e.$('restAddress').value = restaurant.address || '';
         e.$('restDescription').value = restaurant.description || '';
+
+        const preview = e.$('restImagePreview');
+        if (preview && restaurant.imageUrl) {
+          preview.src = restaurant.imageUrl;
+          preview.hidden = false;
+        }
+
         await loadOrders();
       }
       try {
@@ -66,6 +73,15 @@
       e.setAlert('dashboardAlert', error.message, true);
     }
 
+    e.$('restImage')?.addEventListener('change', (event) => {
+      const file = event.target.files?.[0];
+      const preview = e.$('restImagePreview');
+      if (file && preview) {
+        preview.src = URL.createObjectURL(file);
+        preview.hidden = false;
+      }
+    });
+
     e.$('restaurantProfileForm').addEventListener('submit', async (event) => {
       event.preventDefault();
       const payload = {
@@ -82,6 +98,25 @@
           ? await e.api(`/api/restaurants/${e.id(restaurant)}`, { method: 'PUT', body: JSON.stringify(payload) })
           : await e.api('/api/restaurants', { method: 'POST', body: JSON.stringify(payload) });
         restaurant = result.data;
+        e.$('restaurantId').value = e.id(restaurant);
+
+        const imageFile = e.$('restImage')?.files?.[0];
+        if (imageFile) {
+          const formData = new FormData();
+          formData.append('image', imageFile);
+          const imgResult = await e.api(`/api/restaurants/${e.id(restaurant)}/image`, {
+            method: 'PATCH',
+            body: formData
+          });
+          restaurant = imgResult.data;
+          e.$('restImage').value = '';
+          const preview = e.$('restImagePreview');
+          if (preview && restaurant.imageUrl) {
+            preview.src = restaurant.imageUrl;
+            preview.hidden = false;
+          }
+        }
+
         e.setAlert('dashboardAlert', 'Perfil comercial guardado correctamente.');
         await loadOrders();
       } catch (error) {
@@ -90,6 +125,7 @@
         button.disabled = false;
       }
     });
+
     e.$('incomingOrderStatusFilter')?.addEventListener('change', loadOrders);
     e.$('btnRefreshIncomingOrders')?.addEventListener('click', loadOrders);
     e.$('btnClearClientNotifs')?.addEventListener('click', () => {

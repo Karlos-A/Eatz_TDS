@@ -14,6 +14,7 @@ import {
   requireText
 } from '../utils/request-validation.js';
 import { SubscriptionService } from './subscription.service.js';
+import { CloudinaryService } from './cloudinary.service.js';
 
 function requirePrice(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1000000) {
@@ -109,6 +110,37 @@ export class MenuItemService {
     }
 
     await MenuItem.findByIdAndDelete(id);
+    if (menuItem.imagePublicId) {
+      CloudinaryService.deleteImage(menuItem.imagePublicId).catch(() => {});
+    }
     return true;
+  }
+  static async updateImage(id: string, ownerId: string, file?: Express.Multer.File) {
+    await SubscriptionService.assertActiveSubscription(ownerId);
+    requireObjectId(id);
+    if (!file) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Image file is required');
+    }
+
+    const menuItem = await MenuItem.findById(id);
+    if (!menuItem) throw new AppError(404, 'NOT_FOUND', 'Menu item not found');
+
+    const restaurant = await Restaurant.findOne({ _id: menuItem.restaurantId, ownerId, isActive: true });
+    if (!restaurant) {
+      throw new AppError(403, 'FORBIDDEN', 'You do not own this restaurant');
+    }
+
+    const uploaded = await CloudinaryService.uploadBuffer(file.buffer, 'eatz/menu-items');
+    const previousPublicId = menuItem.imagePublicId;
+
+    menuItem.imageUrl = uploaded.url;
+    menuItem.imagePublicId = uploaded.publicId;
+    await menuItem.save();
+
+    if (previousPublicId) {
+      CloudinaryService.deleteImage(previousPublicId).catch(() => {});
+    }
+
+    return menuItem;
   }
 }

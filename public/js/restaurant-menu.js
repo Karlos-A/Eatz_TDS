@@ -53,13 +53,21 @@
       e.$('restaurantDescription').textContent = restaurant.description || '';
       e.$('restaurantAddress').textContent = restaurant.address || '';
       e.$('restaurantPhone').textContent = restaurant.phone || '';
+      if (restaurant.imageUrl) {
+        const banner = e.$('restaurantDetailHeader');
+        if (banner) {
+          banner.style.backgroundImage = `linear-gradient(90deg, rgba(51, 58, 5, 0.88), rgba(51, 58, 5, 0.2)), url("${encodeURI(restaurant.imageUrl)}")`;
+        }
+      }
 
       function render(query = '') {
         const normalized = query.toLowerCase();
         const filtered = items.filter((item) =>
           `${item.name} ${item.category || ''} ${item.description || ''}`.toLowerCase().includes(normalized));
         list.innerHTML = filtered.map((item) =>
-          `<article class="card menu-item-card"><h4>${e.esc(item.name)}</h4>
+          `<article class="card menu-item-card">
+          <img class="menu-item-card__image" src="${e.esc(item.imageUrl || e.defaultImage)}" alt="${e.esc(item.name)}" loading="lazy" />
+          <h4>${e.esc(item.name)}</h4>
           ${item.category ? `<span class="tag-sm">${e.esc(item.category)}</span>` : ''}
           <p>${e.esc(item.description || 'Platillo disponible.')}</p><strong>${e.money(item.price)}</strong>
           <button type="button" class="btn btn-primary btn-sm" data-add="${e.esc(e.id(item))}">Agregar</button></article>`

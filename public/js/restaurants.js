@@ -19,6 +19,7 @@
         items = (await e.api(`/api/restaurants?${params}`)).data || [];
         grid.innerHTML = items.map((restaurant) =>
           `<article class="card restaurant-card">
+            <img class="restaurant-card__image" src="${e.esc(restaurant.imageUrl || e.defaultImage)}" alt="${e.esc(restaurant.name)}" loading="lazy" />
             <div class="card-header"><h3>${e.esc(restaurant.name)}</h3>${restaurant.category ? `<span class="tag">${e.esc(restaurant.category)}</span>` : ''}</div>
             <p class="card-description">${e.esc(restaurant.description || 'Comida preparada con gusto.')}</p>
             <ul class="card-meta">${restaurant.address ? `<li><strong>Dirección:</strong> ${e.esc(restaurant.address)}</li>` : ''}${restaurant.phone ? `<li><strong>Teléfono:</strong> ${e.esc(restaurant.phone)}</li>` : ''}</ul>

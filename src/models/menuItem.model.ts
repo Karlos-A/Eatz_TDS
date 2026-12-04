@@ -9,6 +9,8 @@ export interface IMenuItem extends Document {
   available: boolean;
   createdAt: Date;
   updatedAt: Date;
+  imageUrl?: string;
+  imagePublicId?: string;
 }
 
 const menuItemSchema = new Schema<IMenuItem>(
@@ -18,7 +20,9 @@ const menuItemSchema = new Schema<IMenuItem>(
     description: { type: String, trim: true },
     price: { type: Number, required: true, min: 0 },
     category: { type: String, trim: true },
-    available: { type: Boolean, required: true, default: true }
+    available: { type: Boolean, required: true, default: true },
+    imageUrl: { type: String, trim: true },
+    imagePublicId: { type: String, trim: true }
   },
   { timestamps: true }
 );

@@ -13,6 +13,7 @@ import {
 } from '../utils/request-validation.js';
 import { SubscriptionService } from './subscription.service.js';
 import { Subscription } from '../models/subscription.model.js';
+import { CloudinaryService } from './cloudinary.service.js';
 
 export class RestaurantService {
   static async create(ownerId: string, data: unknown) {
@@ -123,6 +124,31 @@ static async update(id: string, ownerId: string, data: unknown) {
     );
 
     if (!restaurant) throw new AppError(404, 'NOT_FOUND', 'Restaurant not found or unauthorized');
+    return restaurant;
+  }
+  static async updateImage(id: string, ownerId: string, file?: Express.Multer.File) {
+    await SubscriptionService.assertActiveSubscription(ownerId);
+    requireObjectId(id);
+    if (!file) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Image file is required');
+    }
+
+    const restaurant = await Restaurant.findOne({ _id: id, ownerId, isActive: true });
+    if (!restaurant) {
+      throw new AppError(404, 'NOT_FOUND', 'Restaurant not found or unauthorized');
+    }
+
+    const uploaded = await CloudinaryService.uploadBuffer(file.buffer, 'eatz/restaurants');
+    const previousPublicId = restaurant.imagePublicId;
+
+    restaurant.imageUrl = uploaded.url;
+    restaurant.imagePublicId = uploaded.publicId;
+    await restaurant.save();
+
+    if (previousPublicId) {
+      CloudinaryService.deleteImage(previousPublicId).catch(() => {});
+    }
+
     return restaurant;
   }
 }

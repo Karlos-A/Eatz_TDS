@@ -674,25 +674,15 @@ button.btn {
     box-shadow: 0 16px 30px rgba(51, 58, 5, 0.16);
 }
 
-.restaurant-card::before {
-    content: "";
+.restaurant-card__image {
     display: block;
+    width: 100%;
     height: 190px;
-    margin-bottom: 17px;
-    background:
-        linear-gradient(0deg, rgba(51, 58, 5, 0.2), transparent 58%),
-        url("/images/Dinner%20Party%20Food%20Item%2C%20Dinner%20Food%20Background%2C%20Dinner%20Food%2C%20Fastfood%20Background%20Image%20And%20Wallpaper%20for%20Free%20Download.jpeg") center/cover;
+    margin: 0 0 17px;
+    object-fit: cover;
 }
 
-.restaurant-card:nth-child(3n + 2)::before {
-    background-position: 30% center;
-}
-
-.restaurant-card:nth-child(3n)::before {
-    background-position: 72% center;
-}
-
-.restaurant-card > :not(.card-actions) {
+.restaurant-card > :not(.card-actions):not(.restaurant-card__image) {
     margin-right: 20px;
     margin-left: 20px;
 }
@@ -867,22 +857,26 @@ button.btn {
     transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.menu-item-card::before {
-    content: "";
+.menu-item-card__image {
     display: block;
+    width: calc(100% + 36px);
     height: 150px;
     margin: 0 -18px 17px;
-    background:
-        linear-gradient(0deg, rgba(51, 58, 5, 0.1), transparent 58%),
-        url("/images/Dinner%20Party%20Food%20Item%2C%20Dinner%20Food%20Background%2C%20Dinner%20Food%2C%20Fastfood%20Background%20Image%20And%20Wallpaper%20for%20Free%20Download.jpeg") center/cover;
+    object-fit: cover;
 }
 
-.menu-item-card:nth-child(3n + 2)::before {
-    background-position: left center;
+.image-upload-preview {
+    display: block;
+    width: 100%;
+    max-height: 180px;
+    margin-top: 8px;
+    border: 1px solid var(--border-soft);
+    border-radius: 4px;
+    object-fit: cover;
 }
 
-.menu-item-card:nth-child(3n)::before {
-    background-position: right center;
+.image-upload-preview[hidden] {
+    display: none;
 }
 
 .menu-item-card p {
@@ -1201,11 +1195,11 @@ button.btn {
         padding: 24px;
     }
 
-    .restaurant-card::before {
+    .restaurant-card__image {
         height: 160px;
     }
 
-    .menu-item-card::before {
+    .menu-item-card__image {
         height: 175px;
     }
 

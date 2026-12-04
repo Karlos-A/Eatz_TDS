@@ -4,15 +4,34 @@
 
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { AppError } from '../utils/app-error.js';
+import multer from 'multer';
 
 export const notFound: RequestHandler = (_request, response) => {
   response.status(404).json({ status: 'error', error: { code: 'NOT_FOUND', message: 'Route not found' } });
 };
 
 export const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, _next) => {
-  if (error instanceof AppError) {
-    response.status(error.status).json({ status: 'error', error: { code: error.code, message: error.message } });
+  if (response.headersSent) {
+    _next(error);
     return;
+  }
+  if (error instanceof AppError) {
+  response.status(error.status).json({
+    status: 'error',
+    error: { code: error.code, message: error.message }
+  });
+  return;
+  }
+  if (error instanceof multer.MulterError) {
+  const message =
+    error.code === 'LIMIT_FILE_SIZE'
+      ? 'Image file size must not exceed 5 MB'
+      : `Upload error: ${error.message}`;
+  response.status(400).json({
+    status: 'error',
+    error: { code: 'VALIDATION_ERROR', message }
+  });
+  return;    
   }
 
   // Error de clave duplicada en MongoDB (ej. email ya registrado)
